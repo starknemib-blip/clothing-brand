@@ -1,0 +1,85 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #000000;
+    font-family: 'Lato', system-ui, sans-serif;
+    font-size: 15px;
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cabin', system-ui, sans-serif;
+    color: #000000;
+  }
+
+  p {
+    color: #777777;
+  }
+}
+
+@layer components {
+  .container-luxury,
+  .container-xton {
+    @apply max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  /* Xton exact .default-btn */
+  .default-btn,
+  .btn-luxury,
+  .btn-luxury-gold {
+    @apply inline-flex items-center justify-center gap-2 border border-[#f53f85] bg-[#f53f85] text-white px-7 py-2.5 text-[14px] uppercase font-semibold tracking-normal transition-all duration-300 hover:bg-transparent hover:text-black hover:border-black disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Xton exact .optional-btn */
+  .optional-btn,
+  .btn-luxury-outline {
+    @apply inline-flex items-center justify-center gap-2 border border-black bg-transparent text-black px-7 py-2.5 text-[14px] uppercase font-semibold tracking-normal transition-all duration-300 hover:bg-[#f53f85] hover:text-white hover:border-[#f53f85] disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  /* Xton form inputs */
+  .input-luxury,
+  .input-xton {
+    @apply w-full border border-[#eeeeee] bg-[#f5f5f5] px-4 py-3 text-[14px] text-black placeholder:text-[#777777] focus:border-[#f53f85] focus:bg-white focus:outline-none transition-colors;
+  }
+
+  /* Xton centered section header */
+  .xton-section-title {
+    @apply text-center max-w-[720px] mx-auto mb-12;
+  }
+
+  .xton-sub-title,
+  .section-eyebrow {
+    @apply block text-[15px] font-semibold text-[#f53f85] mb-1.5;
+  }
+
+  .xton-heading,
+  .section-heading {
+    @apply font-heading text-[30px] sm:text-[36px] lg:text-[40px] font-bold text-black leading-tight;
+  }
+
+  /* Xton page-title breadcrumb area */
+  .page-title-area {
+    @apply bg-[#f8f8f8] py-8 border-b border-[#eeeeee];
+  }
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cccccc;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #f53f85;
+}
