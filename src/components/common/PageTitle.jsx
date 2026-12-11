@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import { Link } from '@/lib/router';
 
 export default function PageTitle({ title, breadcrumb }) {
   return (

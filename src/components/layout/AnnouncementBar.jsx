@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import { Link } from '@/lib/router';
 import { User, Heart, GitCompare, LogIn, Truck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 

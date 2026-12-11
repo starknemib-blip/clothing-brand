@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useContext, useEffect, useState, useMemo } from 'react';
 import toast from 'react-hot-toast';
 import api from '../api/client';
@@ -8,21 +10,26 @@ const FREE_SHIPPING_THRESHOLD = 4999;
 const SHIPPING_FEE = 199;
 
 export function CartProvider({ children }) {
-  const [items, setItems] = useState(() => {
-    try {
-      const raw = localStorage.getItem(CART_KEY);
-      return raw ? JSON.parse(raw) : [];
-    } catch {
-      return [];
-    }
-  });
+  const [items, setItems] = useState([]);
+  const [cartReady, setCartReady] = useState(false);
   const [coupon, setCoupon] = useState(null);
   const [discountAmount, setDiscountAmount] = useState(0);
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
+    try {
+      const raw = localStorage.getItem(CART_KEY);
+      if (raw) setItems(JSON.parse(raw));
+    } catch {
+      // ignore corrupt cart cache
+    }
+    setCartReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!cartReady) return;
     localStorage.setItem(CART_KEY, JSON.stringify(items));
-  }, [items]);
+  }, [items, cartReady]);
 
   const subtotal = useMemo(
     () => items.reduce((sum, item) => sum + item.price * item.quantity, 0),

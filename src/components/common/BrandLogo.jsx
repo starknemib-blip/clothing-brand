@@ -1,3 +1,5 @@
+'use client';
+
 export default function BrandLogo({ variant = 'dark', className = 'h-16 sm:h-20' }) {
   // variant="dark" -> black logo on light/ivory/white backgrounds (mix-blend-multiply removes light bg)
   // variant="light" -> crisp white logo on deep black/obsidian backgrounds (invert + mix-blend-screen)

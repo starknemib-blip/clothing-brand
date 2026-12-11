@@ -1,3 +1,5 @@
+'use client';
+
 export default function PaymentBadges({ className = '' }) {
   return (
     <ul className={`flex flex-wrap items-center gap-2 ${className}`}>

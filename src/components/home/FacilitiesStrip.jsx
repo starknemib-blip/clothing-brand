@@ -1,3 +1,5 @@
+'use client';
+
 import { Truck, RotateCcw, RefreshCw, Percent, ShieldCheck, Headphones } from 'lucide-react';
 
 const FACILITIES = [

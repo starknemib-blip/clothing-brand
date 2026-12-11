@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import { Link } from '@/lib/router';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ShoppingBag, Trash2, Minus, Plus } from 'lucide-react';
 import { useCart } from '../../context/CartContext';

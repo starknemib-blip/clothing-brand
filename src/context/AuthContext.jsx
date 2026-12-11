@@ -1,3 +1,5 @@
+'use client';
+
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import toast from 'react-hot-toast';
 import api from '../api/client';

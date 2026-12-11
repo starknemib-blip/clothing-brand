@@ -1,4 +1,6 @@
-import { Link } from 'react-router-dom';
+'use client';
+
+import { Link } from '@/lib/router';
 import { CheckCircle2 } from 'lucide-react';
 
 export default function BrandStorySection() {

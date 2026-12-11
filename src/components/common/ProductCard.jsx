@@ -1,5 +1,7 @@
+'use client';
+
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router';
 import { Heart, Search, Eye, Star, ShoppingCart } from 'lucide-react';
 import { formatINR } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
