@@ -45,8 +45,19 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Configure Android SDK & Accept Licenses
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-37" || true
+          else
+            echo "::warning::sdkmanager not found under $SDK_DIR; relying on Gradle auto-download."
+          fi
 
       - name: Setup Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -71,10 +82,10 @@ jobs:
             echo "path=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_OUTPUT"
           else
             echo "signed=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::ANDROID_KEYSTORE_BASE64 secret not set — building unsigned release APK/AAB."
+            echo "::notice::ANDROID_KEYSTORE_BASE64 secret not set — building unsigned release APK/AAB plus installable debug APK."
           fi
 
-      - name: Build Android Release APK
+      - name: Build Android Release APK & AAB
         working-directory: android
         env:
           ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
@@ -82,34 +93,40 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
+          sed -i 's/\r$//' gradlew
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Build Android Release AAB
+      - name: Build Installable Debug APK (when release keystore not configured)
+        if: steps.keystore.outputs.signed != 'true'
         working-directory: android
-        env:
-          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: ./gradlew bundleRelease --no-daemon
+        run: ./gradlew assembleDebug --no-daemon
 
       - name: Clean up decoded keystore
         if: always()
         run: rm -f "$RUNNER_TEMP/release-keystore.jks"
 
-      - name: Upload Android APK artifact
+      - name: Upload Android Release APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: myapp-android-apk-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
+          name: myapp-android-release-apk-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
           retention-days: 30
 
-      - name: Upload Android AAB artifact
+      - name: Upload Android Release AAB artifact
         uses: actions/upload-artifact@v4
         with:
-          name: myapp-android-aab-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
+          name: myapp-android-release-aab-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
           path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Installable Debug APK artifact
+        if: steps.keystore.outputs.signed != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: myapp-android-debug-apk-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
           retention-days: 30
