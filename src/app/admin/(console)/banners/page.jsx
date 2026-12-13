@@ -1,4 +1,4 @@
-import AdminBanners from '@/views/admin/AdminBanners';
+import AdminBanners from './AdminBannersClient';
 
 export const metadata = { title: 'Homepage Banners' };
 

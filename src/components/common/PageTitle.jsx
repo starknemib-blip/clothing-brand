@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 
 export default function PageTitle({ title, breadcrumb }) {
   return (
@@ -11,7 +11,7 @@ export default function PageTitle({ title, breadcrumb }) {
         </h2>
         <ul className="flex items-center flex-wrap gap-0 text-[15px] font-semibold">
           <li>
-            <Link to="/" className="text-black hover:text-[#f53f85] transition-colors">
+            <Link href="/" className="text-black hover:text-[#f53f85] transition-colors">
               Home
             </Link>
           </li>

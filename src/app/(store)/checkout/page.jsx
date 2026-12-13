@@ -1,4 +1,4 @@
-import CheckoutPage from '@/views/CheckoutPage';
+import CheckoutPage from './CheckoutClient';
 
 export const metadata = { title: 'Checkout' };
 

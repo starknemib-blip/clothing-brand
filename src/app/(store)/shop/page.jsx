@@ -1,4 +1,4 @@
-import ShopPage from '@/views/ShopPage';
+import ShopPage from './ShopClient';
 
 export const metadata = { title: 'Shop' };
 

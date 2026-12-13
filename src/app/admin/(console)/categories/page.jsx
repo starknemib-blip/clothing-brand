@@ -1,4 +1,4 @@
-import AdminCategories from '@/views/admin/AdminCategories';
+import AdminCategories from './AdminCategoriesClient';
 
 export const metadata = { title: 'Manage Categories' };
 

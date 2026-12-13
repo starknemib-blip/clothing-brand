@@ -22,9 +22,9 @@ export default {
         stoneWarm: '#eeeeee',
       },
       fontFamily: {
-        heading: ['"Cabin"', 'system-ui', 'sans-serif'],
-        serif: ['"Cabin"', 'system-ui', 'sans-serif'],
-        sans: ['"Lato"', 'system-ui', '-apple-system', 'sans-serif'],
+        heading: ['var(--font-cabin)', 'system-ui', 'sans-serif'],
+        serif: ['var(--font-cabin)', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-lato)', 'system-ui', '-apple-system', 'sans-serif'],
       },
       boxShadow: {
         luxury: '0 8px 25px rgba(0, 0, 0, 0.08)',

@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { Heart, Search, Eye, Star, ShoppingCart } from 'lucide-react';
 import { formatINR } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
@@ -34,7 +34,7 @@ export default function ProductCard({ product }) {
     <article className="group relative mb-2">
       {/* Xton .products-image */}
       <div className="relative overflow-hidden bg-[#f5f5f5] aspect-[3/4]">
-        <Link to={`/product/${product.slug}`} className="block w-full h-full relative">
+        <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
           <img
             src={primaryImg}
             alt={product.name}
@@ -111,7 +111,7 @@ export default function ProductCard({ product }) {
           </button>
 
           <Link
-            to={`/product/${product.slug}`}
+            href={`/product/${product.slug}`}
             aria-label="View Details"
             className="relative group/btn w-9 h-9 bg-white text-black hover:bg-[#f53f85] hover:text-white flex items-center justify-center shadow-sm transition-all duration-300 delay-100 md:opacity-0 md:translate-x-5 md:group-hover:opacity-100 md:group-hover:translate-x-0"
           >
@@ -127,7 +127,7 @@ export default function ProductCard({ product }) {
       <div className="mt-4 relative">
         <h3 className="font-heading text-[17.5px] font-semibold text-black leading-snug line-clamp-1">
           <Link
-            to={`/product/${product.slug}`}
+            href={`/product/${product.slug}`}
             className="text-black hover:text-[#f53f85] transition-colors"
           >
             {product.name}

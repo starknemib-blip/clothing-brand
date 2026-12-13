@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import AdminLoginPage from '@/views/admin/AdminLoginPage';
+import AdminLoginPage from './AdminLoginClient';
 import LuxuryLoader from '@/components/common/LuxuryLoader';
 
 export const metadata = { title: 'Admin Login' };

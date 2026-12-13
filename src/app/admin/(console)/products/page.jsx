@@ -1,4 +1,4 @@
-import AdminProducts from '@/views/admin/AdminProducts';
+import AdminProducts from './AdminProductsClient';
 
 export const metadata = { title: 'Manage Products' };
 

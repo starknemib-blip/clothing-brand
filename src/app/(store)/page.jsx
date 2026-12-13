@@ -1,4 +1,4 @@
-import HomePage from '@/views/HomePage';
+import HomePage from './HomeClient';
 
 export const metadata = {
   title: 'MAHYAM — Fashion Clothing Store',

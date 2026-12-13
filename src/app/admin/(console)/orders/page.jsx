@@ -1,4 +1,4 @@
-import AdminOrders from '@/views/admin/AdminOrders';
+import AdminOrders from './AdminOrdersClient';
 
 export const metadata = { title: 'Manage Orders' };
 

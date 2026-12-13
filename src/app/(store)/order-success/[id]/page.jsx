@@ -1,4 +1,4 @@
-import OrderSuccessPage from '@/views/OrderSuccessPage';
+import OrderSuccessPage from './OrderSuccessClient';
 
 export const metadata = { title: 'Order Confirmed' };
 

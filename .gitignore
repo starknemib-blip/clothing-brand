@@ -20,3 +20,21 @@ npm-debug.log*
 # OS files
 .DS_Store
 Thumbs.db
+
+# Local dev MongoDB fallback data
+.mongo-data/
+
+# Mobile signing secrets & native build caches
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+GoogleService-Info.plist
+android/.gradle/
+android/app/build/
+android/build/
+android/local.properties
+ios/App/build/
+ios/App/Pods/
+.npm-cache/
+.tmp/

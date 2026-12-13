@@ -1,4 +1,4 @@
-import AdminDashboard from '@/views/admin/AdminDashboard';
+import AdminDashboard from './AdminDashboardClient';
 
 export const metadata = { title: 'Admin Dashboard' };
 

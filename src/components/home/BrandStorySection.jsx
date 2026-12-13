@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 
 export default function BrandStorySection() {
@@ -42,7 +42,7 @@ export default function BrandStorySection() {
               Verified Razorpay UPI, Card &amp; NetBanking Checkout
             </li>
           </ul>
-          <Link to="/about" className="default-btn">
+          <Link href="/about" className="default-btn">
             More About Us
           </Link>
         </div>

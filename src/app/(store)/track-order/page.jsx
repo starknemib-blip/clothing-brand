@@ -1,4 +1,4 @@
-import OrderTrackPage from '@/views/OrderTrackPage';
+import OrderTrackPage from './OrderTrackClient';
 
 export const metadata = { title: 'Track Order' };
 

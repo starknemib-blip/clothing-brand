@@ -1,4 +1,4 @@
-import AdminCoupons from '@/views/admin/AdminCoupons';
+import AdminCoupons from './AdminCouponsClient';
 
 export const metadata = { title: 'Manage Coupons' };
 

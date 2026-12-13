@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ShoppingBag, Trash2, Minus, Plus } from 'lucide-react';
 import { useCart } from '../../context/CartContext';
@@ -85,7 +85,7 @@ export default function CartDrawer() {
                     Add your favorite styles to begin shopping.
                   </p>
                   <Link
-                    to="/shop"
+                    href="/shop"
                     onClick={() => setDrawerOpen(false)}
                     className="default-btn mt-5"
                   >
@@ -96,7 +96,7 @@ export default function CartDrawer() {
                 items.map((item) => (
                   <div key={item.key} className="py-4 flex gap-4 items-center">
                     <Link
-                      to={`/product/${item.slug}`}
+                      href={`/product/${item.slug}`}
                       onClick={() => setDrawerOpen(false)}
                       className="w-[74px] h-[94px] bg-[#f8f8f8] shrink-0 overflow-hidden"
                     >
@@ -106,7 +106,7 @@ export default function CartDrawer() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2">
                         <Link
-                          to={`/product/${item.slug}`}
+                          href={`/product/${item.slug}`}
                           onClick={() => setDrawerOpen(false)}
                           className="font-heading text-[15px] font-bold text-black hover:text-[#f53f85] line-clamp-1"
                         >
@@ -167,14 +167,14 @@ export default function CartDrawer() {
                 </div>
                 <div className="space-y-2.5">
                   <Link
-                    to="/checkout"
+                    href="/checkout"
                     onClick={() => setDrawerOpen(false)}
                     className="default-btn w-full py-3"
                   >
                     Proceed to Checkout
                   </Link>
                   <Link
-                    to="/cart"
+                    href="/cart"
                     onClick={() => setDrawerOpen(false)}
                     className="optional-btn w-full py-3"
                   >

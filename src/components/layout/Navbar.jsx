@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Link, NavLink, useNavigate } from '@/lib/router';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
   Search,
@@ -42,7 +43,8 @@ export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount, setDrawerOpen } = useCart();
   const { searchOpen, setSearchOpen } = useStore();
-  const navigate = useNavigate();
+  const router = useRouter();
+  const pathname = usePathname() || '/';
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -54,7 +56,7 @@ export default function Navbar() {
     e.preventDefault();
     if (!searchQuery.trim()) return;
     setSearchOpen(false);
-    navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
+    router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
     setSearchQuery('');
   };
 
@@ -76,27 +78,27 @@ export default function Navbar() {
           </button>
 
           {/* MAHYAM Brand Logo */}
-          <Link to="/" className="flex items-center shrink-0 -my-1.5" aria-label="MAHYAM Home">
+          <Link href="/" className="flex items-center shrink-0 -my-1.5" aria-label="MAHYAM Home">
             <BrandLogo variant="dark" className="h-16 sm:h-20" />
           </Link>
 
           {/* Desktop Xton Navigation Menu */}
           <nav className="hidden lg:flex items-center gap-7">
-            {NAV_LINKS.map((item) => (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                end={item.end}
-                className={({ isActive }) =>
-                  `font-heading text-[15.5px] font-semibold transition-colors ${isActive && item.to === '/'
+            {NAV_LINKS.map((item) => {
+              const isActive = item.to === '/' ? pathname === '/' : pathname === item.to;
+              return (
+                <Link
+                  key={item.label}
+                  href={item.to}
+                  className={`font-heading text-[15.5px] font-semibold transition-colors ${isActive && item.to === '/'
                     ? 'text-[#f53f85]'
                     : 'text-black hover:text-[#f53f85]'
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            })}
           </nav>
 
           {/* Right Xton Option Icons */}
@@ -113,7 +115,7 @@ export default function Navbar() {
 
             {/* Wishlist */}
             <Link
-              to={isAuthenticated ? '/account?tab=wishlist' : '/auth'}
+              href={isAuthenticated ? '/account?tab=wishlist' : '/auth'}
               aria-label="Wishlist"
               className="relative hidden sm:inline-flex p-1.5 text-black hover:text-[#f53f85] transition-colors"
             >
@@ -145,7 +147,7 @@ export default function Navbar() {
               onMouseLeave={() => setAccountOpen(false)}
             >
               <Link
-                to={isAuthenticated ? '/account' : '/auth'}
+                href={isAuthenticated ? '/account' : '/auth'}
                 aria-label="Account"
                 className="p-1.5 text-black hover:text-[#f53f85] transition-colors inline-flex items-center"
               >
@@ -166,20 +168,20 @@ export default function Navbar() {
                       <p className="text-xs text-[#777777] truncate">{user.email}</p>
                     </div>
                     <Link
-                      to="/account"
+                      href="/account"
                       className="flex items-center gap-2.5 px-4 py-2 text-sm text-black hover:bg-[#f8f8f8] hover:text-[#f53f85]"
                     >
                       <User className="w-4 h-4" /> My Profile
                     </Link>
                     <Link
-                      to="/account?tab=orders"
+                      href="/account?tab=orders"
                       className="flex items-center gap-2.5 px-4 py-2 text-sm text-black hover:bg-[#f8f8f8] hover:text-[#f53f85]"
                     >
                       <Package className="w-4 h-4" /> My Orders
                     </Link>
                     {isAdmin && (
                       <Link
-                        to="/admin"
+                        href="/admin"
                         className="flex items-center gap-2.5 px-4 py-2 text-sm font-semibold text-[#f53f85] hover:bg-[#f8f8f8]"
                       >
                         <LayoutDashboard className="w-4 h-4" /> Admin Panel
@@ -256,7 +258,7 @@ export default function Navbar() {
                     type="button"
                     onClick={() => {
                       setSearchOpen(false);
-                      navigate(`/shop?search=${encodeURIComponent(term)}`);
+                      router.push(`/shop?search=${encodeURIComponent(term)}`);
                     }}
                     className="px-3.5 py-1.5 rounded-full border border-white/25 hover:bg-[#f53f85] hover:border-[#f53f85] text-white transition-colors"
                   >
@@ -336,7 +338,7 @@ export default function Navbar() {
 
               <div className="pt-6 border-t border-[#eeeeee]">
                 <Link
-                  to="/shop"
+                  href="/shop"
                   onClick={() => setInfoSidebarOpen(false)}
                   className="default-btn w-full"
                 >
@@ -382,7 +384,7 @@ export default function Navbar() {
                   {NAV_LINKS.map((link) => (
                     <Link
                       key={link.label}
-                      to={link.to}
+                      href={link.to}
                       onClick={() => setMobileOpen(false)}
                       className="py-3 font-heading text-base font-semibold text-black hover:text-[#f53f85]"
                     >
@@ -390,7 +392,7 @@ export default function Navbar() {
                     </Link>
                   ))}
                   <Link
-                    to="/track-order"
+                    href="/track-order"
                     onClick={() => setMobileOpen(false)}
                     className="py-3 font-heading text-base font-semibold text-black hover:text-[#f53f85]"
                   >
@@ -398,7 +400,7 @@ export default function Navbar() {
                   </Link>
                   {isAdmin && (
                     <Link
-                      to="/admin"
+                      href="/admin"
                       onClick={() => setMobileOpen(false)}
                       className="py-3 font-heading text-base font-bold text-[#f53f85]"
                     >
@@ -412,7 +414,7 @@ export default function Navbar() {
                 {isAuthenticated ? (
                   <>
                     <Link
-                      to="/account"
+                      href="/account"
                       onClick={() => setMobileOpen(false)}
                       className="default-btn w-full"
                     >
@@ -431,7 +433,7 @@ export default function Navbar() {
                   </>
                 ) : (
                   <Link
-                    to="/auth"
+                    href="/auth"
                     onClick={() => setMobileOpen(false)}
                     className="default-btn w-full"
                   >

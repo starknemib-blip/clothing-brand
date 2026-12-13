@@ -1,4 +1,4 @@
-import AdminCustomers from '@/views/admin/AdminCustomers';
+import AdminCustomers from './AdminCustomersClient';
 
 export const metadata = { title: 'Manage Customers' };
 

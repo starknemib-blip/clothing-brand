@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { Copy, Check } from 'lucide-react';
 import toast from 'react-hot-toast';
 
@@ -80,7 +80,7 @@ export default function PromoCountdownSection({ banner }) {
             </div>
 
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-              <Link to={banner?.ctaLink || '/shop'} className="default-btn">
+              <Link href={banner?.ctaLink || '/shop'} className="default-btn">
                 Discover Now
               </Link>
               <button

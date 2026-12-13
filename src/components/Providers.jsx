@@ -6,6 +6,7 @@ import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { StoreProvider } from '@/context/StoreContext';
 import LuxuryLoader from '@/components/common/LuxuryLoader';
+import CapacitorBridge from '@/components/mobile/CapacitorBridge';
 
 export default function Providers({ children }) {
   return (
@@ -26,6 +27,7 @@ export default function Providers({ children }) {
               },
             }}
           />
+          <CapacitorBridge />
           <Suspense fallback={<LuxuryLoader label="Loading MAHYAM..." />}>{children}</Suspense>
         </StoreProvider>
       </CartProvider>

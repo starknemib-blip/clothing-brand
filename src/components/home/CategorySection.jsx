@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 
 export default function CategorySection({ categories = [] }) {
   const cards = categories.slice(0, 3);
@@ -36,7 +36,7 @@ export default function CategorySection({ categories = [] }) {
               </div>
 
               <Link
-                to={`/shop?category=${cat.slug}`}
+                href={`/shop?category=${cat.slug}`}
                 aria-label={cat.name}
                 className="absolute inset-0 z-20"
               />

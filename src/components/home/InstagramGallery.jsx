@@ -1,7 +1,7 @@
 'use client';
 
 import { Instagram } from 'lucide-react';
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 
 const GALLERY = [
   {
@@ -54,7 +54,7 @@ export default function InstagramGallery() {
         {GALLERY.map((item) => (
           <Link
             key={item.caption}
-            to={item.to}
+            href={item.to}
             className="group relative aspect-square overflow-hidden block"
           >
             <img

@@ -1,4 +1,4 @@
-import AdminReviews from '@/views/admin/AdminReviews';
+import AdminReviews from './AdminReviewsClient';
 
 export const metadata = { title: 'Moderate Reviews' };
 

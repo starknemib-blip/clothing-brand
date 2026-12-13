@@ -1,4 +1,4 @@
-import ContactPage from '@/views/ContactPage';
+import ContactPage from './ContactClient';
 
 export const metadata = { title: 'Contact Us' };
 

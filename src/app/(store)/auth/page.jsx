@@ -1,4 +1,4 @@
-import AuthPage from '@/views/AuthPage';
+import AuthPage from './AuthClient';
 
 export const metadata = { title: 'My Account — Login' };
 

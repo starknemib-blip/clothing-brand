@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { X, ShoppingCart, Star, Minus, Plus } from 'lucide-react';
 import { useStore } from '../../context/StoreContext';
@@ -63,7 +63,7 @@ export default function QuickViewModal() {
             <div className="md:col-span-6 flex flex-col justify-center">
               <h3 className="font-heading text-[22px] font-bold text-black">
                 <Link
-                  to={`/product/${quickViewProduct.slug}`}
+                  href={`/product/${quickViewProduct.slug}`}
                   onClick={closeQuickView}
                   className="hover:text-[#f53f85]"
                 >
@@ -204,7 +204,7 @@ export default function QuickViewModal() {
               </div>
 
               <Link
-                to={`/product/${quickViewProduct.slug}`}
+                href={`/product/${quickViewProduct.slug}`}
                 onClick={closeQuickView}
                 className="mt-5 inline-block text-sm font-semibold text-black border-b border-black hover:text-[#f53f85] hover:border-[#f53f85] self-start"
               >

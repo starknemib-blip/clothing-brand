@@ -1,4 +1,4 @@
-import CartPage from '@/views/CartPage';
+import CartPage from './CartClient';
 
 export const metadata = { title: 'Shopping Cart' };
 

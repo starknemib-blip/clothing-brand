@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import ProductCard from '../common/ProductCard';
 
 export default function ProductShowcaseSection({
@@ -29,7 +29,7 @@ export default function ProductShowcaseSection({
         </div>
 
         <div className="mt-10 text-center">
-          <Link to={ctaLink} className="optional-btn">
+          <Link href={ctaLink} className="optional-btn">
             {ctaText}
           </Link>
         </div>

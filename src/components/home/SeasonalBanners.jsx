@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 
 export default function SeasonalBanners({ banners = [] }) {
   if (!banners.length) return null;
@@ -42,7 +42,7 @@ export default function SeasonalBanners({ banners = [] }) {
               </div>
 
               <Link
-                to={banner.ctaLink || '/shop'}
+                href={banner.ctaLink || '/shop'}
                 aria-label={banner.title}
                 className="absolute inset-0 z-20"
               />

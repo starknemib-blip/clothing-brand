@@ -1,4 +1,4 @@
-import AboutPage from '@/views/AboutPage';
+import AboutPage from './AboutClient';
 
 export const metadata = { title: 'About' };
 

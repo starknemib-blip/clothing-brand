@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import {
   MapPin,
   Phone,
@@ -44,7 +44,7 @@ export default function Footer() {
             <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#f53f85]">
               About The Store
             </h3>
-            <Link to="/" className="inline-block mb-4">
+            <Link href="/" className="inline-block mb-4">
               <BrandLogo variant="light" className="h-20" />
             </Link>
             <p className="text-[14px] text-white/80 font-medium mb-4 leading-relaxed">
@@ -108,7 +108,7 @@ export default function Footer() {
               ].map((link) => (
                 <li key={link.label}>
                   <Link
-                    to={link.to}
+                    href={link.to}
                     className="text-white/85 hover:text-[#f53f85] font-medium transition-colors"
                   >
                     {link.label}
@@ -134,7 +134,7 @@ export default function Footer() {
               ].map((link) => (
                 <li key={link.label}>
                   <Link
-                    to={link.to}
+                    href={link.to}
                     className="text-white/85 hover:text-[#f53f85] font-medium transition-colors"
                   >
                     {link.label}

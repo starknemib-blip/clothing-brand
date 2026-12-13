@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { User, Heart, GitCompare, LogIn, Truck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
@@ -31,7 +31,7 @@ export default function AnnouncementBar() {
         <ul className="flex flex-wrap items-center justify-center md:justify-end gap-y-1">
           <li className="pr-3.5 mr-3.5 border-r border-[#636161]">
             <Link
-              to={isAuthenticated ? '/account' : '/auth'}
+              href={isAuthenticated ? '/account' : '/auth'}
               className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
             >
               <User className="w-3.5 h-3.5" />
@@ -40,7 +40,7 @@ export default function AnnouncementBar() {
           </li>
           <li className="pr-3.5 mr-3.5 border-r border-[#636161]">
             <Link
-              to={isAuthenticated ? '/account?tab=wishlist' : '/auth'}
+              href={isAuthenticated ? '/account?tab=wishlist' : '/auth'}
               className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
             >
               <Heart className="w-3.5 h-3.5" />
@@ -49,7 +49,7 @@ export default function AnnouncementBar() {
           </li>
           <li className="pr-3.5 mr-3.5 border-r border-[#636161]">
             <Link
-              to="/track-order"
+              href="/track-order"
               className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
             >
               <Truck className="w-3.5 h-3.5" />
@@ -59,7 +59,7 @@ export default function AnnouncementBar() {
           <li>
             {isAdmin ? (
               <Link
-                to="/admin"
+                href="/admin"
                 className="inline-flex items-center gap-1.5 text-[#f53f85] hover:text-white transition-colors"
               >
                 <GitCompare className="w-3.5 h-3.5" />
@@ -67,7 +67,7 @@ export default function AnnouncementBar() {
               </Link>
             ) : (
               <Link
-                to={isAuthenticated ? '/account?tab=orders' : '/auth'}
+                href={isAuthenticated ? '/account?tab=orders' : '/auth'}
                 className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />

@@ -1,5 +1,5 @@
 import ProtectedRoute from '@/components/common/ProtectedRoute';
-import AccountPage from '@/views/AccountPage';
+import AccountPage from './AccountClient';
 
 export const metadata = { title: 'My Account' };
 

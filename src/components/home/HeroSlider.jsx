@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Link } from '@/lib/router';
+import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 
@@ -81,14 +81,14 @@ export default function HeroSlider({ banners = [] }) {
 
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
               <Link
-                to={current.ctaLink || '/shop'}
+                href={current.ctaLink || '/shop'}
                 className="inline-flex items-center justify-center border border-[#f53f85] bg-[#f53f85] text-white hover:bg-white hover:text-black hover:border-white px-7 py-3 text-[14px] uppercase font-semibold transition-all duration-300"
               >
                 {current.ctaText || "Shop Women's"}
               </Link>
               {current.secondaryCtaText && (
                 <Link
-                  to={current.secondaryCtaLink || '/shop'}
+                  href={current.secondaryCtaLink || '/shop'}
                   className="inline-flex items-center justify-center border border-white bg-transparent text-white hover:bg-[#f53f85] hover:border-[#f53f85] px-7 py-3 text-[14px] uppercase font-semibold transition-all duration-300"
                 >
                   {current.secondaryCtaText}
