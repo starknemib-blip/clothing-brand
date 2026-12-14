@@ -11,6 +11,14 @@ for (const envFile of ['.env.local', '.env']) {
 
 const serverUrl = (process.env.CAPACITOR_SERVER_URL || '').trim();
 const isLocalHttp = serverUrl.startsWith('http://');
+let serverHost = '';
+if (serverUrl) {
+  try {
+    serverHost = new URL(serverUrl).hostname;
+  } catch {
+    serverHost = '';
+  }
+}
 
 /** @type {import('@capacitor/cli').CapacitorConfig} */
 const config = {
@@ -28,6 +36,7 @@ const config = {
         }
       : {}),
     allowNavigation: [
+      ...(serverHost ? [serverHost] : []),
       'checkout.razorpay.com',
       'api.razorpay.com',
       '*.razorpay.com',

@@ -6,6 +6,10 @@ on:
     tags: ['v*']
   workflow_dispatch:
     inputs:
+      server_url:
+        description: 'Hosted Next.js HTTPS URL (overrides CAPACITOR_SERVER_URL secret)'
+        required: false
+        default: ''
       version_name:
         description: 'Release versionName (e.g. 1.0.1)'
         required: false
@@ -24,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
 
     env:
-      CAPACITOR_SERVER_URL: ${{ secrets.CAPACITOR_SERVER_URL }}
+      CAPACITOR_SERVER_URL: ${{ github.event.inputs.server_url || secrets.CAPACITOR_SERVER_URL || vars.CAPACITOR_SERVER_URL || 'https://clothing-brand-rho-nine.vercel.app' }}
       NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || '/api/v1' }}
       ANDROID_VERSION_NAME: ${{ github.event.inputs.version_name || '1.0.0' }}
       ANDROID_VERSION_CODE: ${{ github.event.inputs.version_code || github.run_number }}
