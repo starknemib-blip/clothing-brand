@@ -1,0 +1,416 @@
+name: Mobile Release (Android AAB & iOS IPA)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: 'Platform to build'
+        type: choice
+        required: true
+        default: 'both'
+        options:
+          - both
+          - android
+          - ios
+      version_name:
+        description: 'App versionName / CFBundleShortVersionString (e.g. 1.0.1)'
+        required: false
+        default: '1.0.0'
+      version_code:
+        description: 'Build number / versionCode (defaults to GitHub run number)'
+        required: false
+        default: ''
+      server_url:
+        description: 'Hosted Next.js HTTPS URL (overrides CAPACITOR_SERVER_URL secret)'
+        required: false
+        default: ''
+      ios_export_method:
+        description: 'iOS export distribution method (when Apple signing secrets are configured)'
+        type: choice
+        required: false
+        default: 'app-store-connect'
+        options:
+          - app-store-connect
+          - ad-hoc
+          - development
+      upload_to_app_store:
+        description: 'Upload signed IPA to App Store Connect / TestFlight (requires API key secrets)'
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-android:
+    name: Build Android AAB
+    if: ${{ inputs.platform == 'both' || inputs.platform == 'android' || github.event_name != 'workflow_dispatch' }}
+    runs-on: ubuntu-latest
+
+    env:
+      CAPACITOR_SERVER_URL: ${{ inputs.server_url || secrets.CAPACITOR_SERVER_URL || vars.CAPACITOR_SERVER_URL || 'https://clothing-brand-rho-nine.vercel.app' }}
+      NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || '/api/v1' }}
+      ANDROID_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+      ANDROID_VERSION_CODE: ${{ inputs.version_code || github.run_number }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v5
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Configure Android SDK & Accept Licenses
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER="$(find "$SDK_DIR/cmdline-tools" -name sdkmanager -type f 2>/dev/null | head -n 1)"
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --sdk_root="$SDK_DIR" --licenses > /dev/null 2>&1 || true
+            "$SDKMANAGER" --sdk_root="$SDK_DIR" "platform-tools" "platforms;android-37" || true
+          fi
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Build Next.js application
+        run: npm run build
+
+      - name: Synchronize Capacitor Android project
+        run: npx cap sync android
+
+      - name: Decode Android signing keystore (if configured)
+        id: keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release-keystore.jks"
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "path=$RUNNER_TEMP/release-keystore.jks" >> "$GITHUB_OUTPUT"
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::ANDROID_KEYSTORE_BASE64 is not set — output AAB is unsigned and cannot be uploaded to Google Play until signing secrets are configured."
+          fi
+
+      - name: Build Android Production AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ steps.keystore.outputs.path }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/logs"
+          sed -i 's/\r$//' gradlew
+          chmod +x gradlew
+          ./gradlew bundleRelease --no-daemon 2>&1 | tee "$RUNNER_TEMP/logs/android-build.log"
+
+      - name: Prepare app-release.aab artifact
+        run: |
+          mkdir -p dist-artifacts/android
+          AAB_FILE="$(find android/app/build/outputs/bundle/release -name '*.aab' | head -n 1)"
+          if [ -z "$AAB_FILE" ]; then
+            echo "::error::No .aab file found under android/app/build/outputs/bundle/release"
+            exit 1
+          fi
+          cp "$AAB_FILE" dist-artifacts/android/app-release.aab
+          ls -lh dist-artifacts/android/app-release.aab
+
+      - name: Clean up decoded keystore
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release-keystore.jks"
+
+      - name: Upload Android AAB artifact (app-release.aab)
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-aab-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
+          path: dist-artifacts/android/app-release.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload Android build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-build-logs-${{ env.ANDROID_VERSION_NAME }}-${{ env.ANDROID_VERSION_CODE }}
+          path: ${{ runner.temp }}/logs/android-build.log
+          if-no-files-found: ignore
+          retention-days: 14
+
+  build-ios:
+    name: Build iOS IPA
+    if: ${{ inputs.platform == 'both' || inputs.platform == 'ios' || github.event_name != 'workflow_dispatch' }}
+    runs-on: macos-15
+
+    env:
+      CAPACITOR_SERVER_URL: ${{ inputs.server_url || secrets.CAPACITOR_SERVER_URL || vars.CAPACITOR_SERVER_URL || 'https://clothing-brand-rho-nine.vercel.app' }}
+      NEXT_PUBLIC_API_URL: ${{ secrets.NEXT_PUBLIC_API_URL || '/api/v1' }}
+      IOS_VERSION_NAME: ${{ inputs.version_name || '1.0.0' }}
+      IOS_BUILD_NUMBER: ${{ inputs.version_code || github.run_number }}
+      IOS_EXPORT_METHOD: ${{ inputs.ios_export_method || 'app-store-connect' }}
+      IOS_BUNDLE_ID: com.nemiraj.myapp
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Show Xcode & Swift versions
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Cache Swift Package Manager dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm
+            ~/Library/Developer/Xcode/DerivedData/SourcePackages
+          key: ${{ runner.os }}-spm-${{ hashFiles('ios/App/CapApp-SPM/Package.swift', 'package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-spm-
+
+      - name: Install Node.js dependencies
+        run: npm ci
+
+      - name: Build Next.js application
+        run: npm run build
+
+      - name: Synchronize Capacitor iOS project
+        run: |
+          npx cap sync ios
+          # Always normalize Capacitor SPM symlink to POSIX forward slashes on macOS
+          # (prevents Windows backslash symlinks committed from Windows 11 from breaking SPM)
+          SYMLINK_PATH="ios/App/CapApp-SPM/symlinks/capacitor-ios"
+          rm -rf "$SYMLINK_PATH"
+          mkdir -p ios/App/CapApp-SPM/symlinks
+          ln -s ../../../../node_modules/@capacitor/ios "$SYMLINK_PATH"
+          ls -la "$SYMLINK_PATH"
+          test -f "$SYMLINK_PATH/Package.swift"
+
+      - name: Check Apple Developer signing secrets
+        id: apple_signing
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          MISSING=""
+          [ -z "$APPLE_CERTIFICATE_BASE64" ] && MISSING="$MISSING APPLE_CERTIFICATE_BASE64"
+          [ -z "$APPLE_CERTIFICATE_PASSWORD" ] && MISSING="$MISSING APPLE_CERTIFICATE_PASSWORD"
+          [ -z "$APPLE_PROVISIONING_PROFILE_BASE64" ] && MISSING="$MISSING APPLE_PROVISIONING_PROFILE_BASE64"
+          [ -z "$APPLE_TEAM_ID" ] && MISSING="$MISSING APPLE_TEAM_ID"
+
+          if [ -z "$MISSING" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+            echo "Apple Developer signing secrets detected."
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "missing=$MISSING" >> "$GITHUB_OUTPUT"
+            echo "::warning::Apple signing secrets missing:$MISSING. Will run a full unsigned iOS Release compilation check instead of exporting a signed App Store IPA."
+          fi
+
+      - name: Install Apple Distribution Certificate & Provisioning Profile
+        id: install_signing
+        if: steps.apple_signing.outputs.configured == 'true'
+        env:
+          APPLE_CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_PROVISIONING_PROFILE_BASE64: ${{ secrets.APPLE_PROVISIONING_PROFILE_BASE64 }}
+          KEYCHAIN_PASSWORD: ${{ github.run_id }}-${{ github.run_attempt }}-ci
+        run: |
+          set -euo pipefail
+          CERT_PATH="$RUNNER_TEMP/distribution.p12"
+          PROFILE_PATH="$RUNNER_TEMP/app.mobileprovision"
+          PROFILE_PLIST="$RUNNER_TEMP/profile.plist"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+
+          echo "$APPLE_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
+          echo "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+
+          # Create ephemeral keychain for CI signing
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+
+          security import "$CERT_PATH" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -A -t cert -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
+          security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
+
+          # Extract provisioning profile metadata dynamically
+          security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
+          PROFILE_UUID="$(/usr/libexec/PlistBuddy -c 'Print :UUID' "$PROFILE_PLIST")"
+          PROFILE_NAME="$(/usr/libexec/PlistBuddy -c 'Print :Name' "$PROFILE_PLIST")"
+
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/${PROFILE_UUID}.mobileprovision"
+
+          # Detect exact signing identity installed in our temporary keychain
+          CODE_SIGN_IDENTITY="$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | awk -F'"' '/Apple Distribution|iPhone Distribution|Apple Development/ {print $2; exit}')"
+          if [ -z "$CODE_SIGN_IDENTITY" ]; then
+            echo "::error::No valid Apple signing identity found in the imported .p12 certificate."
+            exit 1
+          fi
+
+          echo "keychain_path=$KEYCHAIN_PATH" >> "$GITHUB_OUTPUT"
+          echo "profile_uuid=$PROFILE_UUID" >> "$GITHUB_OUTPUT"
+          echo "profile_name=$PROFILE_NAME" >> "$GITHUB_OUTPUT"
+          echo "code_sign_identity=$CODE_SIGN_IDENTITY" >> "$GITHUB_OUTPUT"
+          echo "Installed profile '$PROFILE_NAME' ($PROFILE_UUID) with identity '$CODE_SIGN_IDENTITY'."
+
+      - name: Resolve Swift Package dependencies
+        run: |
+          mkdir -p "$RUNNER_TEMP/logs"
+          xcodebuild -resolvePackageDependencies \
+            -project ios/App/App.xcodeproj \
+            -scheme App 2>&1 | tee "$RUNNER_TEMP/logs/ios-spm-resolve.log"
+
+      - name: Build Signed iOS Archive & Export app-release.ipa
+        if: steps.apple_signing.outputs.configured == 'true'
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          PROFILE_NAME: ${{ steps.install_signing.outputs.profile_name }}
+          CODE_SIGN_IDENTITY: ${{ steps.install_signing.outputs.code_sign_identity }}
+        run: |
+          set -o pipefail
+          ARCHIVE_PATH="$RUNNER_TEMP/App.xcarchive"
+          EXPORT_DIR="$RUNNER_TEMP/ios-export"
+          EXPORT_PLIST="$RUNNER_TEMP/ExportOptions.plist"
+
+          xcodebuild archive \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$ARCHIVE_PATH" \
+            MARKETING_VERSION="$IOS_VERSION_NAME" \
+            CURRENT_PROJECT_VERSION="$IOS_BUILD_NUMBER" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$CODE_SIGN_IDENTITY" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
+            2>&1 | tee "$RUNNER_TEMP/logs/ios-archive.log"
+
+          sed \
+            -e "s|__EXPORT_METHOD__|$IOS_EXPORT_METHOD|g" \
+            -e "s|__APPLE_TEAM_ID__|$APPLE_TEAM_ID|g" \
+            -e "s|__SIGNING_CERTIFICATE__|$CODE_SIGN_IDENTITY|g" \
+            -e "s|__PROVISIONING_PROFILE_NAME__|$PROFILE_NAME|g" \
+            ios/App/ExportOptions.plist.template > "$EXPORT_PLIST"
+
+          xcodebuild -exportArchive \
+            -archivePath "$ARCHIVE_PATH" \
+            -exportOptionsPlist "$EXPORT_PLIST" \
+            -exportPath "$EXPORT_DIR" \
+            2>&1 | tee "$RUNNER_TEMP/logs/ios-export.log"
+
+          mkdir -p dist-artifacts/ios
+          IPA_FILE="$(find "$EXPORT_DIR" -name '*.ipa' | head -n 1)"
+          if [ -z "$IPA_FILE" ]; then
+            echo "::error::Export finished but no .ipa file was generated."
+            exit 1
+          fi
+          cp "$IPA_FILE" dist-artifacts/ios/app-release.ipa
+          ls -lh dist-artifacts/ios/app-release.ipa
+
+      - name: Upload IPA to App Store Connect (optional)
+        if: steps.apple_signing.outputs.configured == 'true' && inputs.upload_to_app_store == true
+        env:
+          APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+          APPLE_API_PRIVATE_KEY_BASE64: ${{ secrets.APPLE_API_PRIVATE_KEY_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$APPLE_API_KEY_ID" ] || [ -z "$APPLE_API_ISSUER_ID" ] || [ -z "$APPLE_API_PRIVATE_KEY_BASE64" ]; then
+            echo "::error::upload_to_app_store=true requires APPLE_API_KEY_ID, APPLE_API_ISSUER_ID, and APPLE_API_PRIVATE_KEY_BASE64 secrets."
+            exit 1
+          fi
+          mkdir -p "$HOME/.private_keys"
+          echo "$APPLE_API_PRIVATE_KEY_BASE64" | base64 --decode > "$HOME/.private_keys/AuthKey_${APPLE_API_KEY_ID}.p8"
+          xcrun altool --upload-app \
+            -f dist-artifacts/ios/app-release.ipa \
+            -t ios \
+            --apiKey "$APPLE_API_KEY_ID" \
+            --apiIssuer "$APPLE_API_ISSUER_ID"
+
+      - name: Validate Unsigned iOS Release Compilation (when signing secrets not yet configured)
+        if: steps.apple_signing.outputs.configured != 'true'
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project ios/App/App.xcodeproj \
+            -scheme App \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            MARKETING_VERSION="$IOS_VERSION_NAME" \
+            CURRENT_PROJECT_VERSION="$IOS_BUILD_NUMBER" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            2>&1 | tee "$RUNNER_TEMP/logs/ios-unsigned-validation.log"
+
+          echo "### iOS Compilation Succeeded (Signing Required for App Store IPA)" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Native iOS Release compilation passed cleanly on macOS Xcode, but a signed \`app-release.ipa\` was **not** exported because the following Apple Developer secrets are missing:" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "\`${{ steps.apple_signing.outputs.missing }}\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "" >> "$GITHUB_STEP_SUMMARY"
+          echo "Unsigned iOS builds cannot be installed on physical iPhones or submitted to App Store Connect. See \`README.md\` for step-by-step instructions to add your Apple Developer signing secrets." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Clean up temporary Apple signing files & keychain
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/app-signing.keychain-db" 2>/dev/null || true
+          rm -f "$RUNNER_TEMP/distribution.p12" "$RUNNER_TEMP/app.mobileprovision" "$RUNNER_TEMP/profile.plist" "$RUNNER_TEMP/ExportOptions.plist"
+          rm -rf "$HOME/.private_keys"
+
+      - name: Upload Signed iOS IPA artifact (app-release.ipa)
+        if: steps.apple_signing.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa-${{ env.IOS_VERSION_NAME }}-${{ env.IOS_BUILD_NUMBER }}
+          path: dist-artifacts/ios/app-release.ipa
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload iOS build logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-build-logs-${{ env.IOS_VERSION_NAME }}-${{ env.IOS_BUILD_NUMBER }}
+          path: ${{ runner.temp }}/logs/*.log
+          if-no-files-found: ignore
+          retention-days: 14
