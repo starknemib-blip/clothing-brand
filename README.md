@@ -15,7 +15,7 @@ Two workflows live under `.github/workflows/`:
 1. **`.github/workflows/android-release.yml`** — Runs automatically on every push to `main` (existing Android APK & AAB build, preserved untouched).
 2. **`.github/workflows/mobile-release.yml`** — Manual (`workflow_dispatch`) and release-tag (`v*`) pipeline that builds:
    - **Android** on `ubuntu-latest` → uploads **`app-release.aab`** + build logs
-   - **iOS** on `macos-15` (Xcode + Swift Package Manager) → uploads signed **`app-release.ipa`** + build logs *(and optionally uploads directly to App Store Connect / TestFlight without a MacBook)*
+   - **iOS** on `macos-latest` (Xcode + Swift Package Manager) → uploads signed **`app-release.ipa`** + build logs *(and optionally uploads directly to App Store Connect / TestFlight without a MacBook)*
 
 ---
 
@@ -104,7 +104,7 @@ You need an active **Apple Developer Program** account (\$99/year) to sign and d
    ```
 
 > **What happens if Apple signing secrets are not configured yet?**  
-> The iOS workflow will **not** pretend an unsigned build is ready for the App Store. Instead, it runs a full Xcode Release compilation verification on `macos-15`, uploads the Xcode build logs, and prints a clear summary listing the missing secrets required to export a signed `app-release.ipa`.
+> The iOS workflow will **not** pretend an unsigned build is ready for the App Store. Instead, it runs a full Xcode Release compilation verification on `macos-latest`, uploads the Xcode build logs, and prints a clear summary listing the missing secrets required to export a signed `app-release.ipa`.
 
 ---
 
@@ -152,7 +152,7 @@ Pushing any `v*` tag automatically triggers both the Android AAB and iOS IPA job
 1. In [App Store Connect](https://appstoreconnect.apple.com) → **My Apps → + → New App**, create an iOS app with Bundle ID **`com.nemiraj.myapp`**.
 2. Add your 3 App Store Connect API secrets (`APPLE_API_KEY_ID`, `APPLE_API_ISSUER_ID`, `APPLE_API_PRIVATE_KEY_BASE64`) in GitHub Secrets.
 3. Trigger **Mobile Release (Android AAB & iOS IPA)** with **`upload_to_app_store: true`** and **`ios_export_method: app-store-connect`**.
-4. GitHub Actions automatically runs `xcrun altool --upload-app` on `macos-15` to submit `app-release.ipa` directly to App Store Connect.
+4. GitHub Actions automatically runs `xcrun altool --upload-app` on `macos-latest` to submit `app-release.ipa` directly to App Store Connect.
 5. Within 10–20 minutes, the build appears under **TestFlight** in App Store Connect — test it on an iPhone via TestFlight, complete your App Store screenshots & privacy form, and click **Submit for Review**.
 
 *(Alternatively, if you have access to a Mac later, you can upload the downloaded `app-release.ipa` using Apple's **Transporter** app.)*
