@@ -36,6 +36,15 @@ on:
           - app-store-connect
           - ad-hoc
           - development
+      ios_runner:
+        description: 'GitHub macOS runner (use macos-15-intel when arm64 runners are congested)'
+        type: choice
+        required: false
+        default: 'macos-15-intel'
+        options:
+          - macos-15-intel
+          - macos-latest
+          - macos-15
       upload_to_app_store:
         description: 'Upload signed IPA to App Store Connect / TestFlight (requires API key secrets)'
         type: boolean
@@ -164,7 +173,7 @@ jobs:
   build-ios:
     name: Build iOS IPA
     if: ${{ inputs.platform == 'both' || inputs.platform == 'ios' || github.event_name != 'workflow_dispatch' }}
-    runs-on: macos-latest
+    runs-on: ${{ inputs.ios_runner || 'macos-15-intel' }}
 
     env:
       CAPACITOR_SERVER_URL: ${{ inputs.server_url || secrets.CAPACITOR_SERVER_URL || vars.CAPACITOR_SERVER_URL || 'https://clothing-brand-rho-nine.vercel.app' }}
