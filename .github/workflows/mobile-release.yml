@@ -37,14 +37,14 @@ on:
           - ad-hoc
           - development
       ios_runner:
-        description: 'GitHub macOS runner (switch if a runner pool is congested)'
+        description: 'GitHub macOS runner (macos-26-intel avoids arm64 queue delays)'
         type: choice
         required: false
-        default: 'macos-latest'
+        default: 'macos-26-intel'
         options:
+          - macos-26-intel
           - macos-latest
           - macos-26
-          - macos-26-intel
           - macos-15
           - macos-15-intel
       upload_to_app_store:
@@ -175,7 +175,7 @@ jobs:
   build-ios:
     name: Build iOS IPA
     if: ${{ inputs.platform == 'both' || inputs.platform == 'ios' || github.event_name != 'workflow_dispatch' }}
-    runs-on: ${{ inputs.ios_runner || 'macos-latest' }}
+    runs-on: ${{ inputs.ios_runner || 'macos-26-intel' }}
 
     env:
       CAPACITOR_SERVER_URL: ${{ inputs.server_url || secrets.CAPACITOR_SERVER_URL || vars.CAPACITOR_SERVER_URL || 'https://clothing-brand-rho-nine.vercel.app' }}
