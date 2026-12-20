@@ -226,10 +226,16 @@ export default function AccountPage() {
                               {order.trackingNumber && ` • Tracking: ${order.trackingNumber}`}
                             </p>
                           </div>
-                          <div className="flex items-center gap-3">
+                          <div className="flex flex-wrap items-center gap-3">
                             <span className="px-3 py-1 bg-ivory text-xs uppercase tracking-wider font-medium text-obsidian border border-stoneWarm">
                               {order.orderStatus}
                             </span>
+                            <Link
+                              href={`/track-order?order=${encodeURIComponent(order.orderNumber)}`}
+                              className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#f53f85] text-white text-xs font-semibold uppercase tracking-wider hover:bg-black transition-colors"
+                            >
+                              <MapPin className="w-3.5 h-3.5" /> Track Live
+                            </Link>
                             <span className="font-serif text-2xl font-medium text-obsidian">
                               {formatINR(order.totalAmount)}
                             </span>

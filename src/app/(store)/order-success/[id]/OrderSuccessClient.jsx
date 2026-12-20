@@ -78,11 +78,16 @@ export default function OrderSuccessPage() {
             )}
 
             <div className="mt-8 flex flex-wrap justify-center gap-4">
-              <Link href="/account?tab=orders" className="btn-luxury">
+              {order?.orderNumber && (
+                <Link
+                  href={`/track-order?order=${encodeURIComponent(order.orderNumber)}`}
+                  className="btn-luxury"
+                >
+                  Track Live Location <ArrowRight className="w-4 h-4" />
+                </Link>
+              )}
+              <Link href="/account?tab=orders" className="btn-luxury-outline">
                 <Package className="w-4 h-4" /> View My Orders
-              </Link>
-              <Link href="/shop" className="btn-luxury-outline">
-                Continue Exploring <ArrowRight className="w-4 h-4" />
               </Link>
             </div>
           </div>

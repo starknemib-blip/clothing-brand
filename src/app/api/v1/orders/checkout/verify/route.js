@@ -6,6 +6,8 @@ import Coupon from '@/server/models/Coupon';
 import { verifyRazorpaySignature } from '@/server/config/razorpay';
 import { requireAuth } from '@/server/lib/auth';
 import { ApiError, handleApiError, parseJson } from '@/server/lib/api';
+import { buildRouteCheckpoints, enrichOrderTracking, pickCourierForOrder } from '@/server/utils/tracking';
+import { createAndEmitNotification, emitOrderUpdate } from '@/server/lib/realtime';
 
 export async function POST(request) {
   try {
@@ -57,17 +59,40 @@ export async function POST(request) {
       );
     }
 
+    const route = buildRouteCheckpoints(order.shippingAddress || {}, 'Confirmed');
+    const defaultCourier = pickCourierForOrder(order.orderNumber);
+
     order.paymentStatus = 'Paid';
     order.orderStatus = 'Confirmed';
     order.razorpayPaymentId = razorpay_payment_id;
     order.razorpaySignature = razorpay_signature;
     order.paidAt = new Date();
     order.trackingNumber = `TRK${order.orderNumber.replace(/[^A-Z0-9]/g, '')}`;
+    order.originLocation = route.originLocation;
+    order.destinationLocation = route.destinationLocation;
+    order.routeCheckpoints = route.routeCheckpoints;
+    order.liveLocation = route.defaultLiveLocation;
+    order.courier = { ...defaultCourier, etaText: route.etaText };
     order.trackingHistory.push({
       status: 'Confirmed',
       note: `Payment verified via Razorpay (${razorpay_payment_id}). Preparing your atelier parcel.`,
+      location: route.originLocation.label,
+      lat: route.originLocation.lat,
+      lng: route.originLocation.lng,
     });
     await order.save();
+
+    const enriched = enrichOrderTracking(order);
+    emitOrderUpdate(enriched);
+
+    await createAndEmitNotification({
+      user: order.user,
+      type: 'order',
+      title: `Order ${order.orderNumber} Confirmed!`,
+      body: 'Payment verified! Our Mumbai atelier is preparing your parcel. Tap to track live location.',
+      route: `/track-order?order=${encodeURIComponent(order.orderNumber)}`,
+      orderNumber: order.orderNumber,
+    }).catch(() => {});
 
     for (const item of order.items) {
       await Product.findByIdAndUpdate(item.product, {

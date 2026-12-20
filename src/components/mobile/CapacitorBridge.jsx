@@ -4,7 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { WifiOff, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { initPushNotifications, isNativeApp } from '@/lib/capacitor';
+import {
+  initLocalNotificationTapListener,
+  initPushNotifications,
+  isNativeApp,
+} from '@/lib/capacitor';
 
 export default function CapacitorBridge() {
   const router = useRouter();
@@ -160,6 +164,12 @@ export default function CapacitorBridge() {
           router.push(targetRoute);
         }
       },
+    }).then((dispose) => {
+      if (dispose) cleanups.push(dispose);
+    });
+
+    initLocalNotificationTapListener((route) => {
+      router.push(route);
     }).then((dispose) => {
       if (dispose) cleanups.push(dispose);
     });

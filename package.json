@@ -4,8 +4,10 @@
   "private": true,
   "scripts": {
     "dev": "next dev -p 5173",
+    "dev:socket": "node server.mjs",
     "build": "next build",
     "start": "next start -p 5173",
+    "start:socket": "node server.mjs",
     "seed": "node src/server/seed/runSeed.js",
     "cap:sync": "npx cap sync",
     "cap:android": "npx cap sync android && npx cap open android",
@@ -21,6 +23,7 @@
     "@capacitor/geolocation": "^9.0.0",
     "@capacitor/ios": "^9.2.0",
     "@capacitor/keyboard": "^9.0.0",
+    "@capacitor/local-notifications": "^9.0.1",
     "@capacitor/network": "^9.0.2",
     "@capacitor/push-notifications": "^9.0.2",
     "@capacitor/splash-screen": "^9.0.2",
@@ -31,13 +34,16 @@
     "dotenv": "^16.4.7",
     "framer-motion": "^11.15.0",
     "jsonwebtoken": "^9.0.2",
+    "leaflet": "^1.9.4",
     "lucide-react": "^0.469.0",
     "mongoose": "^8.9.5",
     "next": "^15.1.6",
     "razorpay": "^2.9.6",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-hot-toast": "^2.4.1"
+    "react-hot-toast": "^2.4.1",
+    "socket.io": "^4.8.4",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@capacitor/assets": "^4.0.0",

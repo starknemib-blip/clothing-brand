@@ -153,3 +153,106 @@ export async function initPushNotifications({ onToken, onReceived, onAction } = 
     return () => {};
   }
 }
+
+/**
+ * Request permission for native Local Notifications (Android/iOS tray alerts)
+ * or Web Notification API on browser.
+ */
+export async function requestLocalNotificationPermission() {
+  if (isNativeApp()) {
+    try {
+      const { LocalNotifications } = await import('@capacitor/local-notifications');
+      const perm = await LocalNotifications.requestPermissions();
+      return perm.display === 'granted';
+    } catch {
+      return false;
+    }
+  }
+  if (typeof window !== 'undefined' && 'Notification' in window) {
+    if (window.Notification.permission === 'granted') return true;
+    if (window.Notification.permission !== 'denied') {
+      const res = await window.Notification.requestPermission();
+      return res === 'granted';
+    }
+  }
+  return false;
+}
+
+/**
+ * Display a real OS notification on Android/iOS (via @capacitor/local-notifications)
+ * or desktop/mobile browser Notification API when permitted.
+ */
+export async function triggerDeviceNotification({ title, body, route = '/shop', id } = {}) {
+  if (!title) return;
+  const notifId = Number(id) || Math.floor(Date.now() % 2000000000);
+
+  if (isNativeApp()) {
+    try {
+      const { LocalNotifications } = await import('@capacitor/local-notifications');
+      let perm = await LocalNotifications.checkPermissions();
+      if (perm.display === 'prompt') {
+        perm = await LocalNotifications.requestPermissions();
+      }
+      if (perm.display !== 'granted') return;
+
+      await LocalNotifications.schedule({
+        notifications: [
+          {
+            id: notifId,
+            title,
+            body: body || '',
+            extra: { route },
+            schedule: { at: new Date(Date.now() + 250) },
+          },
+        ],
+      });
+    } catch {
+      // Ignore native scheduling errors
+    }
+    return;
+  }
+
+  if (
+    typeof window !== 'undefined' &&
+    'Notification' in window &&
+    window.Notification.permission === 'granted'
+  ) {
+    try {
+      const n = new window.Notification(title, {
+        body: body || '',
+        icon: '/mahyam-logo.png',
+      });
+      n.onclick = () => {
+        window.focus();
+        if (route && route.startsWith('/')) {
+          window.location.href = route;
+        }
+      };
+    } catch {
+      // Ignore browser notification errors
+    }
+  }
+}
+
+/**
+ * Listen for taps on native Local Notifications so tapping an order or offer alert
+ * deep-links straight to the right page in Next.js.
+ */
+export async function initLocalNotificationTapListener(onTapRoute) {
+  if (!isNativeApp()) return () => {};
+  try {
+    const { LocalNotifications } = await import('@capacitor/local-notifications');
+    const handle = await LocalNotifications.addListener(
+      'localNotificationActionPerformed',
+      (action) => {
+        const route = action?.notification?.extra?.route;
+        if (typeof route === 'string' && route.startsWith('/')) {
+          onTapRoute?.(route);
+        }
+      }
+    );
+    return () => handle.remove().catch(() => {});
+  } catch {
+    return () => {};
+  }
+}

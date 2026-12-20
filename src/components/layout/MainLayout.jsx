@@ -6,6 +6,7 @@ import Footer from './Footer';
 import CartDrawer from './CartDrawer';
 import QuickViewModal from '../common/QuickViewModal';
 import MobileBottomNav from '../mobile/MobileBottomNav';
+import NotificationDrawer from '../mobile/NotificationDrawer';
 
 export default function MainLayout({ children }) {
   return (
@@ -18,6 +19,7 @@ export default function MainLayout({ children }) {
       <Footer />
       <MobileBottomNav />
       <CartDrawer />
+      <NotificationDrawer />
       <QuickViewModal />
     </div>
   );

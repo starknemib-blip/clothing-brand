@@ -18,7 +18,31 @@ const trackingEventSchema = new mongoose.Schema(
   {
     status: { type: String, required: true },
     note: { type: String, default: '' },
+    location: { type: String, default: '' },
+    lat: { type: Number },
+    lng: { type: Number },
     timestamp: { type: Date, default: Date.now },
+  },
+  { _id: false }
+);
+
+const pointSchema = new mongoose.Schema(
+  {
+    lat: { type: Number },
+    lng: { type: Number },
+    label: { type: String, default: '' },
+  },
+  { _id: false }
+);
+
+const checkpointSchema = new mongoose.Schema(
+  {
+    lat: { type: Number, required: true },
+    lng: { type: Number, required: true },
+    label: { type: String, required: true },
+    status: { type: String, default: '' },
+    reached: { type: Boolean, default: false },
+    timestamp: { type: Date },
   },
   { _id: false }
 );
@@ -69,6 +93,25 @@ const orderSchema = new mongoose.Schema(
     },
     trackingNumber: { type: String, default: '' },
     trackingHistory: [trackingEventSchema],
+    originLocation: pointSchema,
+    destinationLocation: pointSchema,
+    liveLocation: {
+      lat: { type: Number },
+      lng: { type: Number },
+      address: { type: String, default: '' },
+      hubName: { type: String, default: '' },
+      speedKmh: { type: Number, default: 0 },
+      heading: { type: Number, default: 0 },
+      updatedAt: { type: Date, default: Date.now },
+    },
+    routeCheckpoints: [checkpointSchema],
+    courier: {
+      name: { type: String, default: '' },
+      phone: { type: String, default: '' },
+      vehicle: { type: String, default: '' },
+      partner: { type: String, default: '' },
+      etaText: { type: String, default: '' },
+    },
   },
   { timestamps: true }
 );

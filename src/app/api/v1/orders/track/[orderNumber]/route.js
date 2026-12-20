@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { connectDB } from '@/server/config/db';
 import Order from '@/server/models/Order';
+import { enrichOrderTracking } from '@/server/utils/tracking';
 import { ApiError, handleApiError } from '@/server/lib/api';
 
 export async function GET(request, context) {
@@ -11,14 +12,19 @@ export async function GET(request, context) {
       orderNumber: String(orderNumber).trim().toUpperCase(),
     })
       .select(
-        'orderNumber items subtotal discountAmount shippingCharge totalAmount paymentStatus orderStatus trackingNumber trackingHistory createdAt shippingAddress.city shippingAddress.state'
+        'orderNumber user items subtotal discountAmount shippingCharge totalAmount paymentStatus orderStatus trackingNumber trackingHistory originLocation destinationLocation liveLocation routeCheckpoints courier createdAt updatedAt shippingAddress.city shippingAddress.state shippingAddress.line1 shippingAddress.postalCode'
       )
       .lean();
 
     if (!order) {
       throw new ApiError('No order found with that order number.', 404);
     }
-    return NextResponse.json({ order });
+
+    const enriched = enrichOrderTracking(order);
+    // Avoid leaking user ObjectId publicly
+    delete enriched.user;
+
+    return NextResponse.json({ order: enriched });
   } catch (err) {
     return handleApiError(err);
   }

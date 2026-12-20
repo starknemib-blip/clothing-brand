@@ -17,10 +17,12 @@ import {
   MapPin,
   Phone,
   Mail,
+  Bell,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
+import { useNotifications } from '../../context/NotificationContext';
 import BrandLogo from '../common/BrandLogo';
 
 const NAV_LINKS = [
@@ -29,6 +31,7 @@ const NAV_LINKS = [
   { label: "Women's", to: '/shop?category=women' },
   { label: "Men's", to: '/shop?category=men' },
   { label: "Kids'", to: '/shop?category=kids' },
+  { label: 'Track Order', to: '/track-order' },
   { label: 'About', to: '/about' },
   { label: 'Contact', to: '/contact' },
 ];
@@ -43,6 +46,7 @@ export default function Navbar() {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount, setDrawerOpen } = useCart();
   const { searchOpen, setSearchOpen } = useStore();
+  const { unreadCount, setDrawerOpen: setNotifOpen } = useNotifications();
   const router = useRouter();
   const pathname = usePathname() || '/';
 
@@ -111,6 +115,21 @@ export default function Navbar() {
               className="p-1.5 text-black hover:text-[#f53f85] transition-colors"
             >
               <Search className="w-[21px] h-[21px]" />
+            </button>
+
+            {/* Notifications Bell */}
+            <button
+              type="button"
+              onClick={() => setNotifOpen(true)}
+              aria-label="Notifications"
+              className="relative p-1.5 text-black hover:text-[#f53f85] transition-colors"
+            >
+              <Bell className="w-[21px] h-[21px]" />
+              {unreadCount > 0 && (
+                <span className="absolute -top-0.5 -right-1 min-w-[17px] h-[17px] px-1 rounded-full bg-[#f53f85] text-white text-[10px] font-bold flex items-center justify-center">
+                  {unreadCount > 9 ? '9+' : unreadCount}
+                </span>
+              )}
             </button>
 
             {/* Wishlist */}
