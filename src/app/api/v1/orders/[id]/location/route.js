@@ -57,8 +57,13 @@ export async function PUT(request, context) {
         order.orderStatus = 'Delivered';
         nextSpeed = 0;
       }
-    } else if (Number.isNaN(nextLat) || Number.isNaN(nextLng)) {
-      throw new ApiError('Valid latitude (lat) and longitude (lng) are required.', 400);
+    } else if (!nextAddress && (Number.isNaN(nextLat) || Number.isNaN(nextLng))) {
+      throw new ApiError('Please enter a location hub or address.', 400);
+    }
+
+    if (Number.isNaN(nextLat) || Number.isNaN(nextLng)) {
+      nextLat = order.liveLocation?.lat ?? route.defaultLiveLocation.lat;
+      nextLng = order.liveLocation?.lng ?? route.defaultLiveLocation.lng;
     }
 
     if (order.orderStatus === 'Delivered') {

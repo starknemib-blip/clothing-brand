@@ -22,11 +22,11 @@ const STATUS_NOTIF_COPY = {
   }),
   Shipped: (num) => ({
     title: `Order ${num} Shipped!`,
-    body: 'Your parcel has left our Mumbai atelier and is on the way. Tap to view live map.',
+    body: 'Your parcel has left our Mumbai atelier and is on the way. Tap to track live updates.',
   }),
   'Out for Delivery': (num) => ({
     title: `Out for Delivery — ${num}`,
-    body: 'Our courier is nearby with your MAHYAM parcel! Track live GPS location now.',
+    body: 'Our courier is nearby with your MAHYAM parcel! Tap to view live delivery status.',
   }),
   Delivered: (num) => ({
     title: `Delivered — ${num}`,

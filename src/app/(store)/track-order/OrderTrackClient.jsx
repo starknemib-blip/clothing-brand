@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
@@ -22,15 +21,6 @@ import api, { formatINR } from '@/api/client';
 import { useAuth } from '@/context/AuthContext';
 import { getRealtimeSocket } from '@/lib/socket';
 import PageTitle from '@/components/common/PageTitle';
-
-const LiveTrackingMap = dynamic(() => import('@/components/tracking/LiveTrackingMap'), {
-  ssr: false,
-  loading: () => (
-    <div className="w-full h-[360px] bg-[#f8f8f8] border border-[#eeeeee] flex items-center justify-center text-sm text-[#777777]">
-      Loading live GPS map...
-    </div>
-  ),
-});
 
 const ORDER_STEPS = ['Confirmed', 'Processing', 'Shipped', 'Out for Delivery', 'Delivered'];
 
@@ -195,8 +185,8 @@ export default function OrderTrackPage() {
             <span className="section-eyebrow">Real-Time Atelier Dispatch</span>
             <h1 className="section-heading">Where Is My Order?</h1>
             <p className="text-sm text-neutral-600 mt-2 max-w-xl mx-auto">
-              Track your parcel&apos;s live GPS location, courier partner, estimated arrival time, and
-              dispatch milestones in real time.
+              Track your parcel&apos;s live status, current location, courier partner, estimated
+              arrival time, and dispatch milestones in real time.
             </p>
           </div>
 
@@ -339,8 +329,38 @@ export default function OrderTrackPage() {
                 )}
               </div>
 
-              {/* Interactive Live GPS Map */}
-              <LiveTrackingMap order={order} socketLive={socketLive} />
+              {/* Current Location & Route Summary (Map-free) */}
+              <div className="bg-white border border-stoneWarm p-5 sm:p-6 shadow-card">
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex items-start gap-3">
+                    <div className="w-10 h-10 bg-[#fff0f6] border border-[#f53f85]/20 flex items-center justify-center shrink-0">
+                      <MapPin className="w-5 h-5 text-[#f53f85]" />
+                    </div>
+                    <div>
+                      <p className="text-[11px] uppercase tracking-editorial text-neutral-400 font-semibold m-0">
+                        Current Parcel Location
+                      </p>
+                      <p className="text-base sm:text-lg font-bold text-obsidian mt-0.5 m-0">
+                        {order.liveLocation?.address || 'MAHYAM Atelier, Mumbai'}
+                      </p>
+                      <p className="text-xs text-neutral-500 mt-0.5 m-0">
+                        From {order.originLocation?.label || 'MAHYAM Atelier, Mumbai'} to{' '}
+                        {order.shippingAddress?.city}, {order.shippingAddress?.state}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 text-xs">
+                    <div className="bg-[#f8f8f8] border border-[#eeeeee] px-3.5 py-2 text-right">
+                      <span className="block text-[10px] uppercase text-neutral-400">
+                        Estimated Arrival
+                      </span>
+                      <strong className="text-obsidian">
+                        {order.courier?.etaText || 'Live dispatch active'}
+                      </strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
               {/* Courier + Route Details + Timeline */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">

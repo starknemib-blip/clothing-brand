@@ -5,7 +5,6 @@ import Link from 'next/link';
 import {
   MapPin,
   Navigation,
-  LocateFixed,
   Send,
   BellRing,
   X,
@@ -13,7 +12,6 @@ import {
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { formatINR } from '@/api/client';
-import { getCurrentLocationAddress } from '@/lib/capacitor';
 
 const STATUSES = [
   'Payment Pending',
@@ -30,16 +28,13 @@ export default function AdminOrders() {
   const [filterStatus, setFilterStatus] = useState('all');
   const [updatingId, setUpdatingId] = useState('');
 
-  // Live GPS modal state
-  const [gpsOrder, setGpsOrder] = useState(null);
-  const [gpsForm, setGpsForm] = useState({
-    lat: '',
-    lng: '',
+  // Location Update modal state
+  const [locOrder, setLocOrder] = useState(null);
+  const [locForm, setLocForm] = useState({
     address: '',
     etaText: '',
     note: '',
   });
-  const [locating, setLocating] = useState(false);
 
   // Mobile Notification Broadcast modal state
   const [broadcastOpen, setBroadcastOpen] = useState(false);
@@ -95,51 +90,28 @@ export default function AdminOrders() {
     }
   };
 
-  const openGpsModal = (order) => {
-    setGpsOrder(order);
-    setGpsForm({
-      lat: order.liveLocation?.lat ?? '',
-      lng: order.liveLocation?.lng ?? '',
+  const openLocationModal = (order) => {
+    setLocOrder(order);
+    setLocForm({
       address: order.liveLocation?.address || '',
       etaText: order.courier?.etaText || '',
       note: '',
     });
   };
 
-  const handleFillDeviceGps = async () => {
-    setLocating(true);
-    try {
-      const geo = await getCurrentLocationAddress();
-      setGpsForm((prev) => ({
-        ...prev,
-        lat: geo.latitude ? Number(geo.latitude).toFixed(5) : prev.lat,
-        lng: geo.longitude ? Number(geo.longitude).toFixed(5) : prev.lng,
-        address:
-          [geo.line1, geo.city, geo.state].filter(Boolean).join(', ') || prev.address,
-      }));
-      toast.success('Captured live device GPS coordinates');
-    } catch (err) {
-      toast.error(err?.message || 'Unable to read device GPS.');
-    } finally {
-      setLocating(false);
-    }
-  };
-
-  const handlePushGps = async (e) => {
+  const handlePushLocation = async (e) => {
     e.preventDefault();
-    if (!gpsOrder) return;
-    setUpdatingId(gpsOrder._id);
+    if (!locOrder) return;
+    setUpdatingId(locOrder._id);
     try {
-      await api.put(`/orders/${gpsOrder._id}/location`, {
-        lat: Number(gpsForm.lat),
-        lng: Number(gpsForm.lng),
-        address: gpsForm.address,
-        etaText: gpsForm.etaText,
-        note: gpsForm.note,
+      await api.put(`/orders/${locOrder._id}/location`, {
+        address: locForm.address,
+        etaText: locForm.etaText,
+        note: locForm.note,
         notifyCustomer: true,
       });
-      toast.success(`Live GPS pushed for ${gpsOrder.orderNumber}!`);
-      setGpsOrder(null);
+      toast.success(`Location updated for ${locOrder.orderNumber}!`);
+      setLocOrder(null);
       load();
     } catch (err) {
       toast.error(err.message);
@@ -206,10 +178,10 @@ export default function AdminOrders() {
               <tr className="bg-ivory border-b border-stoneWarm text-[11px] uppercase tracking-editorial text-neutral-500">
                 <th className="py-3.5 px-4">Order #</th>
                 <th className="py-3.5 px-4">Customer</th>
-                <th className="py-3.5 px-4">Live Location</th>
+                <th className="py-3.5 px-4">Current Location</th>
                 <th className="py-3.5 px-4">Payment</th>
                 <th className="py-3.5 px-4">Total</th>
-                <th className="py-3.5 px-4">Status &amp; Live GPS</th>
+                <th className="py-3.5 px-4">Status &amp; Dispatch</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-stoneWarm">
@@ -279,17 +251,17 @@ export default function AdminOrders() {
 
                       <button
                         type="button"
-                        onClick={() => openGpsModal(o)}
-                        title="Push custom or device GPS location"
+                        onClick={() => openLocationModal(o)}
+                        title="Update current parcel location & ETA"
                         className="inline-flex items-center gap-1 px-2.5 py-1.5 border border-stoneWarm bg-white text-obsidian text-[11px] font-semibold hover:border-[#f53f85] hover:text-[#f53f85]"
                       >
-                        <LocateFixed className="w-3 h-3" /> GPS
+                        <MapPin className="w-3 h-3" /> Location
                       </button>
 
                       <Link
                         href={`/track-order?order=${encodeURIComponent(o.orderNumber)}`}
                         target="_blank"
-                        title="Open customer live tracking map"
+                        title="Open customer order tracking page"
                         className="p-1.5 text-neutral-500 hover:text-[#f53f85]"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
@@ -303,94 +275,63 @@ export default function AdminOrders() {
         </div>
       </div>
 
-      {/* Custom Live GPS Modal */}
-      {gpsOrder && (
+      {/* Update Parcel Location Modal */}
+      {locOrder && (
         <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
           <div className="bg-white border border-stoneWarm shadow-luxury max-w-lg w-full p-6 space-y-5">
             <div className="flex items-center justify-between border-b border-stoneWarm pb-3">
               <div>
                 <h2 className="font-serif text-2xl text-obsidian">
-                  Update Live GPS — {gpsOrder.orderNumber}
+                  Update Location — {locOrder.orderNumber}
                 </h2>
                 <p className="text-xs text-neutral-500">
-                  Instantly updates the customer&apos;s live map via Socket.IO &amp; sends a mobile
-                  alert.
+                  Instantly updates the customer&apos;s order tracking via Socket.IO &amp; sends a
+                  mobile alert.
                 </p>
               </div>
               <button
                 type="button"
-                onClick={() => setGpsOrder(null)}
+                onClick={() => setLocOrder(null)}
                 className="p-1 text-neutral-500 hover:text-black"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
 
-            <form onSubmit={handlePushGps} className="space-y-4">
-              <button
-                type="button"
-                onClick={handleFillDeviceGps}
-                disabled={locating}
-                className="optional-btn w-full py-2 text-xs"
-              >
-                <LocateFixed className="w-4 h-4 text-[#f53f85]" />
-                {locating ? 'Reading Device GPS...' : 'Capture My Current Device GPS'}
-              </button>
-
-              <div className="grid grid-cols-2 gap-3">
-                <input
-                  type="number"
-                  step="any"
-                  required
-                  placeholder="Latitude *"
-                  value={gpsForm.lat}
-                  onChange={(e) => setGpsForm({ ...gpsForm, lat: e.target.value })}
-                  className="input-luxury"
-                />
-                <input
-                  type="number"
-                  step="any"
-                  required
-                  placeholder="Longitude *"
-                  value={gpsForm.lng}
-                  onChange={(e) => setGpsForm({ ...gpsForm, lng: e.target.value })}
-                  className="input-luxury"
-                />
-              </div>
-
+            <form onSubmit={handlePushLocation} className="space-y-4">
               <input
                 type="text"
                 required
                 placeholder="Location Hub / Street Name *"
-                value={gpsForm.address}
-                onChange={(e) => setGpsForm({ ...gpsForm, address: e.target.value })}
+                value={locForm.address}
+                onChange={(e) => setLocForm({ ...locForm, address: e.target.value })}
                 className="input-luxury"
               />
               <input
                 type="text"
                 placeholder="ETA Message (e.g. Arriving in 25 mins)"
-                value={gpsForm.etaText}
-                onChange={(e) => setGpsForm({ ...gpsForm, etaText: e.target.value })}
+                value={locForm.etaText}
+                onChange={(e) => setLocForm({ ...locForm, etaText: e.target.value })}
                 className="input-luxury"
               />
               <input
                 type="text"
                 placeholder="Dispatch Note (optional)"
-                value={gpsForm.note}
-                onChange={(e) => setGpsForm({ ...gpsForm, note: e.target.value })}
+                value={locForm.note}
+                onChange={(e) => setLocForm({ ...locForm, note: e.target.value })}
                 className="input-luxury"
               />
 
               <div className="flex justify-end gap-3 pt-2">
                 <button
                   type="button"
-                  onClick={() => setGpsOrder(null)}
+                  onClick={() => setLocOrder(null)}
                   className="optional-btn px-5 py-2 text-xs"
                 >
                   Cancel
                 </button>
                 <button type="submit" className="btn-luxury px-6 py-2 text-xs">
-                  <Send className="w-3.5 h-3.5" /> Push Live Location
+                  <Send className="w-3.5 h-3.5" /> Update Location
                 </button>
               </div>
             </form>

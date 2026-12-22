@@ -46,8 +46,8 @@ async function ensureDefaultOfferNotifications() {
     {
       isBroadcast: true,
       type: 'order',
-      title: 'Live GPS Order Tracking Now Live',
-      body: 'Watch your MAHYAM parcel move in real time from our Mumbai atelier to your doorstep.',
+      title: 'Live Order Tracking Now Live',
+      body: 'Follow your MAHYAM parcel updates in real time from our Mumbai atelier to your doorstep.',
       route: '/track-order?order=MA-261129-6104',
       orderNumber: 'MA-261129-6104',
     },
