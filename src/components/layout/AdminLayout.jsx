@@ -11,6 +11,7 @@ import {
   Users,
   Tag,
   Image as ImageIcon,
+  Megaphone,
   MessageSquare,
   ArrowLeft,
   LogOut,
@@ -28,6 +29,7 @@ const ADMIN_LINKS = [
   { to: '/admin/customers', label: 'Customers', icon: Users },
   { to: '/admin/coupons', label: 'Coupons', icon: Tag },
   { to: '/admin/banners', label: 'Homepage Banners', icon: ImageIcon },
+  { to: '/admin/popups', label: 'Offer Popups', icon: Megaphone },
   { to: '/admin/reviews', label: 'Reviews', icon: MessageSquare },
 ];
 
@@ -107,7 +109,10 @@ export default function AdminLayout({ children }) {
 
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="lg:hidden bg-obsidian text-ivory px-4 h-16 flex items-center justify-between">
+        <header
+          className="lg:hidden bg-obsidian text-ivory px-4 pb-3 flex items-center justify-between"
+          style={{ paddingTop: 'calc(var(--app-safe-top, 0px) + 12px)' }}
+        >
           <button type="button" onClick={() => setSidebarOpen(true)} className="p-2">
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>

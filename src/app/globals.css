@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --app-safe-top: env(safe-area-inset-top, 0px);
+  }
+
   html {
     scroll-behavior: smooth;
     background-color: #ffffff;
@@ -16,7 +20,10 @@
   body {
     overflow-x: clip;
     overscroll-behavior-y: none;
-    padding-top: env(safe-area-inset-top);
+  }
+
+  html.capacitor-native .store-announcement-bar {
+    display: none;
   }
 
   button,

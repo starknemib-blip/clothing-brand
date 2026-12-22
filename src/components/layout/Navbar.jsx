@@ -67,23 +67,29 @@ export default function Navbar() {
   return (
     <>
       <header
-        className={`sticky top-0 z-40 bg-white transition-all duration-300 ${scrolled ? 'shadow-xton py-2' : 'border-b border-[#eeeeee] py-3'
-          }`}
+        className={`sticky top-0 z-40 bg-white transition-all duration-300 ${
+          scrolled ? 'shadow-xton pb-2' : 'border-b border-[#eeeeee] pb-2.5'
+        }`}
+        style={{
+          paddingTop: scrolled
+            ? 'calc(var(--app-safe-top, 0px) + 8px)'
+            : 'calc(var(--app-safe-top, 0px) + 10px)',
+        }}
       >
-        <div className="container-xton flex items-center justify-between gap-4">
+        <div className="container-xton flex items-center justify-between gap-2 sm:gap-4">
           {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={() => setMobileOpen(true)}
             aria-label="Open menu"
-            className="lg:hidden p-2 -ml-2 text-black hover:text-[#f53f85] transition-colors"
+            className="lg:hidden p-2 -ml-2 text-black hover:text-[#f53f85] transition-colors shrink-0"
           >
             <Menu className="w-6 h-6" />
           </button>
 
           {/* MAHYAM Brand Logo */}
-          <Link href="/" className="flex items-center shrink-0 -my-1.5" aria-label="MAHYAM Home">
-            <BrandLogo variant="dark" className="h-16 sm:h-20" />
+          <Link href="/" className="flex items-center shrink-0" aria-label="MAHYAM Home">
+            <BrandLogo variant="dark" className="h-11 sm:h-14 lg:h-16" />
           </Link>
 
           {/* Desktop Xton Navigation Menu */}
@@ -386,6 +392,7 @@ export default function Navbar() {
               exit={{ x: '-100%' }}
               transition={{ type: 'tween', duration: 0.25 }}
               className="relative w-80 max-w-[85vw] bg-white h-full flex flex-col justify-between p-6 z-10 overflow-y-auto"
+              style={{ paddingTop: 'calc(var(--app-safe-top, 0px) + 20px)' }}
             >
               <div>
                 <div className="flex items-center justify-between pb-4 border-b border-[#eeeeee]">

@@ -7,6 +7,7 @@ import CartDrawer from './CartDrawer';
 import QuickViewModal from '../common/QuickViewModal';
 import MobileBottomNav from '../mobile/MobileBottomNav';
 import NotificationDrawer from '../mobile/NotificationDrawer';
+import OfferPopupModal from '../mobile/OfferPopupModal';
 
 export default function MainLayout({ children }) {
   return (
@@ -20,6 +21,7 @@ export default function MainLayout({ children }) {
       <MobileBottomNav />
       <CartDrawer />
       <NotificationDrawer />
+      <OfferPopupModal />
       <QuickViewModal />
     </div>
   );

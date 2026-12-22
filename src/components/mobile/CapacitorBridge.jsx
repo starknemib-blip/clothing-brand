@@ -5,6 +5,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { WifiOff, RefreshCw } from 'lucide-react';
 import toast from 'react-hot-toast';
 import {
+  getPlatform,
   initLocalNotificationTapListener,
   initPushNotifications,
   isNativeApp,
@@ -73,11 +74,24 @@ export default function CapacitorBridge() {
     if (!isNativeApp()) return;
 
     const cleanups = [];
-    document.documentElement.classList.add('capacitor-native');
+    const platform = getPlatform();
+    document.documentElement.classList.add('capacitor-native', `capacitor-${platform}`);
+
+    const nativeInsetsHandled =
+      typeof navigator !== 'undefined' &&
+      navigator.userAgent.includes('MahyamNativeInsets');
+
+    if (platform === 'android') {
+      document.documentElement.style.setProperty(
+        '--app-safe-top',
+        nativeInsetsHandled ? '0px' : 'max(env(safe-area-inset-top, 0px), 38px)'
+      );
+    }
 
     // Status bar styling
     import('@capacitor/status-bar')
       .then(async ({ StatusBar, Style }) => {
+        await StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
         await StatusBar.setStyle({ style: Style.Light }).catch(() => {});
         await StatusBar.setBackgroundColor({ color: '#ffffff' }).catch(() => {});
       })

@@ -8,7 +8,7 @@ export default function AnnouncementBar() {
   const { isAuthenticated, user, isAdmin } = useAuth();
 
   return (
-    <div className="bg-black text-[#d0d0d0] py-3 text-[13.5px] font-semibold">
+    <div className="store-announcement-bar bg-black text-[#d0d0d0] py-3 text-[13.5px] font-semibold">
       <div className="container-xton flex flex-col md:flex-row items-center justify-between gap-2">
         {/* Left: Welcome & Contact (Exact Xton .header-contact-info) */}
         <ul className="flex flex-wrap items-center justify-center md:justify-start gap-y-1">

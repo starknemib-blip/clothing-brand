@@ -38,6 +38,10 @@ export default function CartDrawer() {
             exit={{ x: '100%' }}
             transition={{ type: 'tween', duration: 0.28 }}
             className="relative w-full max-w-[420px] bg-white h-full flex flex-col shadow-luxury z-10"
+            style={{
+              paddingTop: 'var(--app-safe-top, 0px)',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }}
           >
             {/* Header */}
             <div className="px-6 py-5 border-b border-[#eeeeee] flex items-center justify-between">

@@ -76,7 +76,7 @@ export default function NotificationDrawer() {
             transition={{ type: 'tween', duration: 0.24 }}
             className="relative w-full max-w-md bg-white h-full z-10 flex flex-col shadow-luxury"
             style={{
-              paddingTop: 'env(safe-area-inset-top)',
+              paddingTop: 'var(--app-safe-top, 0px)',
               paddingBottom: 'env(safe-area-inset-bottom)',
             }}
           >

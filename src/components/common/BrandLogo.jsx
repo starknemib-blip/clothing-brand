@@ -6,7 +6,7 @@ export default function BrandLogo({ variant = 'dark', className = 'h-16 sm:h-20'
   const blendClass =
     variant === 'light'
       ? 'invert brightness-110 contrast-125 mix-blend-screen'
-      : 'mix-blend-multiply contrast-105';
+      : 'mix-blend-multiply brightness-[1.06] contrast-[1.3]';
 
   return (
     <img
