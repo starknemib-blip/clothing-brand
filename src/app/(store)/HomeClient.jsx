@@ -12,7 +12,7 @@ import FacilitiesStrip from '@/components/home/FacilitiesStrip';
 import SeasonalBanners from '@/components/home/SeasonalBanners';
 import TrendingCollections from '@/components/home/TrendingCollections';
 import BrandStorySection from '@/components/home/BrandStorySection';
-import TestimonialsSection from '@/components/home/TestimonialsSection';
+import StyleEditSection from '@/components/home/StyleEditSection';
 import InstagramGallery from '@/components/home/InstagramGallery';
 import NewsletterSection from '@/components/home/NewsletterSection';
 
@@ -118,7 +118,7 @@ export default function HomePage() {
           />
 
           <BrandStorySection />
-          <TestimonialsSection />
+          <StyleEditSection />
           <NewsletterSection />
           <InstagramGallery />
         </>
