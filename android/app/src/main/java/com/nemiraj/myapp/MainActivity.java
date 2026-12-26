@@ -30,57 +30,74 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
 
-        // Keep light status bar with crisp dark icons on white background
-        getWindow().getDecorView().setBackgroundColor(Color.WHITE);
-        WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
-            .setAppearanceLightStatusBars(true);
+        try {
+            EdgeToEdge.enable(this);
 
-        // Pad root view with exact Android system bar insets so status bar never overlaps header
-        View contentView = findViewById(android.R.id.content);
-        if (contentView != null) {
-            ViewCompat.setOnApplyWindowInsetsListener(contentView, (view, windowInsets) -> {
-                Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
-                view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return WindowInsetsCompat.CONSUMED;
-            });
-        }
-
-        if (getBridge() != null && getBridge().getWebView() != null) {
-            WebView webView = getBridge().getWebView();
-            WebSettings settings = webView.getSettings();
-            settings.setDomStorageEnabled(true);
-            settings.setCacheMode(WebSettings.LOAD_DEFAULT);
-
-            // Signal web layer that native insets are already applied (prevents double top spacing)
-            String currentUa = settings.getUserAgentString();
-            if (currentUa != null && !currentUa.contains("MahyamNativeInsets")) {
-                settings.setUserAgentString(currentUa + " MahyamNativeInsets/1");
+            // Keep light status bar with crisp dark icons on white background
+            View decorView = getWindow().getDecorView();
+            decorView.setBackgroundColor(Color.WHITE);
+            androidx.core.view.WindowInsetsControllerCompat insetsController =
+                WindowCompat.getInsetsController(getWindow(), decorView);
+            if (insetsController != null) {
+                insetsController.setAppearanceLightStatusBars(true);
             }
 
-            // Install resilient WebViewClient to auto-retry transient mobile network glitches
-            // and avoid replacing normal 4xx HTTP pages with the offline fallback screen.
-            getBridge().setWebViewClient(new ResilientBridgeWebViewClient(getBridge()));
+            // Pad root view with exact Android system bar insets so status bar never overlaps header
+            View contentView = findViewById(android.R.id.content);
+            if (contentView != null) {
+                ViewCompat.setOnApplyWindowInsetsListener(contentView, (view, windowInsets) -> {
+                    Insets bars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    view.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+                    return WindowInsetsCompat.CONSUMED;
+                });
+            }
+        } catch (Throwable ignored) {
+            // Keep app running even if a device OEM throws on edge-to-edge/insets setup
+        }
+
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                WebView webView = getBridge().getWebView();
+                WebSettings settings = webView.getSettings();
+                settings.setDomStorageEnabled(true);
+                settings.setCacheMode(WebSettings.LOAD_DEFAULT);
+
+                // Signal web layer that native insets are already applied (prevents double top spacing)
+                String currentUa = settings.getUserAgentString();
+                if (currentUa != null && !currentUa.contains("MahyamNativeInsets")) {
+                    settings.setUserAgentString(currentUa + " MahyamNativeInsets/1");
+                }
+
+                // Install resilient WebViewClient to auto-retry transient mobile network glitches
+                // and avoid replacing normal 4xx HTTP pages with the offline fallback screen.
+                getBridge().setWebViewClient(new ResilientBridgeWebViewClient(getBridge()));
+            }
+        } catch (Throwable ignored) {
+            // Fall back to default Capacitor WebViewClient if customization fails on any OEM
         }
     }
 
     @Override
     public void onResume() {
         super.onResume();
-        if (getBridge() != null && getBridge().getWebView() != null) {
-            WebView webView = getBridge().getWebView();
-            String errorUrl = getBridge().getErrorUrl();
-            String currentUrl = webView.getUrl();
-            String targetUrl = lastTargetUrl != null ? lastTargetUrl : getBridge().getServerUrl();
+        try {
+            if (getBridge() != null && getBridge().getWebView() != null) {
+                WebView webView = getBridge().getWebView();
+                String errorUrl = getBridge().getErrorUrl();
+                String currentUrl = webView.getUrl();
+                String targetUrl = lastTargetUrl != null ? lastTargetUrl : getBridge().getServerUrl();
 
-            // If user returned after enabling Wi-Fi / mobile data while on the offline fallback,
-            // automatically reload the live storefront instead of staying stuck on errorPath.
-            if (errorUrl != null && errorUrl.equals(currentUrl) && targetUrl != null && !targetUrl.isEmpty()) {
-                consecutiveRetries = 0;
-                retryHandler.removeCallbacksAndMessages(null);
-                webView.loadUrl(targetUrl);
+                // If user returned after enabling Wi-Fi / mobile data while on the offline fallback,
+                // automatically reload the live storefront instead of staying stuck on errorPath.
+                if (errorUrl != null && errorUrl.equals(currentUrl) && targetUrl != null && !targetUrl.isEmpty()) {
+                    consecutiveRetries = 0;
+                    retryHandler.removeCallbacksAndMessages(null);
+                    webView.loadUrl(targetUrl);
+                }
             }
+        } catch (Throwable ignored) {
+            // Never crash on resume
         }
     }
 

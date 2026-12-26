@@ -109,10 +109,17 @@ export async function getCurrentLocationAddress() {
 
 /**
  * Request push notification permission and attach listeners on native platforms.
- * Safe no-op on web or when push credentials are not yet configured.
+ * Requires Firebase (`android/app/google-services.json`) on Android and APNs on iOS.
+ * Disabled unless NEXT_PUBLIC_ENABLE_PUSH_NOTIFICATIONS="true" because calling
+ * PushNotifications.register() on Android without google-services.json throws an
+ * uncaught native IllegalStateException (Default FirebaseApp is not initialized)
+ * that terminates the Android app process.
  */
 export async function initPushNotifications({ onToken, onReceived, onAction } = {}) {
   if (!isNativeApp()) return () => {};
+  if (process.env.NEXT_PUBLIC_ENABLE_PUSH_NOTIFICATIONS !== 'true') {
+    return () => {};
+  }
 
   try {
     const { PushNotifications } = await import('@capacitor/push-notifications');
