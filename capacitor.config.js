@@ -9,7 +9,9 @@ for (const envFile of ['.env.local', '.env']) {
   }
 }
 
-const serverUrl = (process.env.CAPACITOR_SERVER_URL || '').trim();
+const DEFAULT_SERVER_URL = 'https://clothing-brand-rho-nine.vercel.app';
+const rawServerUrl = (process.env.CAPACITOR_SERVER_URL ?? DEFAULT_SERVER_URL).trim();
+const serverUrl = rawServerUrl.toLowerCase() === 'local' ? '' : rawServerUrl;
 const isLocalHttp = serverUrl.startsWith('http://');
 let serverHost = '';
 if (serverUrl) {
@@ -17,6 +19,25 @@ if (serverUrl) {
     serverHost = new URL(serverUrl).hostname;
   } catch {
     serverHost = '';
+  }
+}
+
+// Keep capacitor-web/index.html fallback retry target synced with the active serverUrl
+if (serverUrl) {
+  const fallbackHtmlPath = path.join(__dirname, 'capacitor-web', 'index.html');
+  if (fs.existsSync(fallbackHtmlPath)) {
+    try {
+      const currentHtml = fs.readFileSync(fallbackHtmlPath, 'utf8');
+      const updatedHtml = currentHtml.replace(
+        /<meta\s+name="mahyam-server-url"\s+content="[^"]*"\s*\/?>/i,
+        `<meta name="mahyam-server-url" content="${serverUrl}" />`
+      );
+      if (updatedHtml !== currentHtml) {
+        fs.writeFileSync(fallbackHtmlPath, updatedHtml, 'utf8');
+      }
+    } catch {
+      // Non-fatal: fallback HTML already has the default production URL
+    }
   }
 }
 

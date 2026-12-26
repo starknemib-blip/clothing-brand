@@ -22,10 +22,11 @@ export default function CapacitorBridge() {
     pathnameRef.current = pathname;
   }, [pathname]);
 
-  // Internet connectivity detection (Capacitor Network + browser online/offline fallback)
+  // Internet connectivity detection (prefer native Capacitor Network on mobile; browser events on web)
   useEffect(() => {
     let networkHandle = null;
     let mounted = true;
+    let browserListenersAttached = false;
 
     const handleStatusChange = (connected) => {
       if (!mounted) return;
@@ -42,14 +43,19 @@ export default function CapacitorBridge() {
     const onBrowserOnline = () => handleStatusChange(true);
     const onBrowserOffline = () => handleStatusChange(false);
 
-    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-      setOffline(true);
-    }
-
-    window.addEventListener('online', onBrowserOnline);
-    window.addEventListener('offline', onBrowserOffline);
+    const attachBrowserListeners = () => {
+      if (browserListenersAttached) return;
+      browserListenersAttached = true;
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        setOffline(true);
+      }
+      window.addEventListener('online', onBrowserOnline);
+      window.addEventListener('offline', onBrowserOffline);
+    };
 
     if (isNativeApp()) {
+      // On some Android OEM WebViews (e.g. MIUI/HyperOS), navigator.onLine falsely reports false.
+      // Rely on native ConnectivityManager via @capacitor/network instead.
       import('@capacitor/network')
         .then(async ({ Network }) => {
           const status = await Network.getStatus();
@@ -58,13 +64,19 @@ export default function CapacitorBridge() {
             handleStatusChange(s.connected);
           });
         })
-        .catch(() => {});
+        .catch(() => {
+          if (mounted) attachBrowserListeners();
+        });
+    } else {
+      attachBrowserListeners();
     }
 
     return () => {
       mounted = false;
-      window.removeEventListener('online', onBrowserOnline);
-      window.removeEventListener('offline', onBrowserOffline);
+      if (browserListenersAttached) {
+        window.removeEventListener('online', onBrowserOnline);
+        window.removeEventListener('offline', onBrowserOffline);
+      }
       networkHandle?.remove?.().catch(() => {});
     };
   }, []);

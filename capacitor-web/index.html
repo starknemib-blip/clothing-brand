@@ -7,7 +7,8 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0"
     />
     <meta name="theme-color" content="#f53f85" />
-    <title>My App — MAHYAM</title>
+    <meta name="mahyam-server-url" content="https://clothing-brand-rho-nine.vercel.app" />
+    <title>MAHYAM — Connection</title>
     <style>
       :root {
         --brand: #f53f85;
@@ -42,17 +43,50 @@
         background: #ffffff;
         box-shadow: 0 8px 28px rgba(0, 0, 0, 0.06);
       }
-      .logo {
-        width: 96px;
-        height: 96px;
-        object-fit: contain;
-        margin: 0 auto 18px;
+      .brand-mark {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 22px;
+        user-select: none;
+      }
+      .brand-mark svg {
+        width: 64px;
+        height: 44px;
         display: block;
+        margin-bottom: 8px;
+      }
+      .brand-name {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        color: #000000;
+        line-height: 1.1;
+      }
+      .brand-sub {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 6px;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.28em;
+        color: #222222;
+        text-transform: uppercase;
+      }
+      .brand-sub::before,
+      .brand-sub::after {
+        content: '';
+        width: 24px;
+        height: 1px;
+        background: #222222;
       }
       h1 {
-        font-size: 22px;
+        font-size: 20px;
         margin: 0 0 8px;
-        letter-spacing: 0.04em;
+        letter-spacing: 0.03em;
       }
       p {
         font-size: 14px;
@@ -69,13 +103,27 @@
         text-transform: uppercase;
         letter-spacing: 0.08em;
         color: var(--brand);
-        margin-bottom: 16px;
+        margin-bottom: 14px;
       }
       .dot {
         width: 8px;
         height: 8px;
         border-radius: 50%;
         background: var(--brand);
+      }
+      .dot.pulsing {
+        animation: pulse 1.2s ease-in-out infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.35;
+          transform: scale(0.8);
+        }
       }
       button {
         width: 100%;
@@ -93,8 +141,13 @@
       button:active {
         opacity: 0.85;
       }
+      button:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
       .hint {
-        margin-top: 16px;
+        margin-top: 14px;
+        margin-bottom: 0;
         font-size: 12px;
         color: #888888;
       }
@@ -102,40 +155,148 @@
   </head>
   <body>
     <main class="card">
-      <img src="./mahyam-logo.png" alt="MAHYAM" class="logo" />
-      <div class="status">
-        <span class="dot"></span>
-        <span id="status-text">Checking Connection</span>
+      <!-- Inline vector mark ensures the logo always renders in Capacitor errorPath without external asset fetches -->
+      <div class="brand-mark" aria-label="MAHYAM Clothing Brand">
+        <svg viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-hidden="true">
+          <path d="M18 76V10L60 48L102 10V76H90V31L60 59L30 31V76H18Z" fill="#000000" />
+          <path d="M12 76H36V79H12V76ZM84 76H108V79H84V76Z" fill="#000000" />
+          <path d="M53 34L98 3L102 10L60 41L53 34Z" fill="#000000" />
+        </svg>
+        <div class="brand-name">MAHYAM</div>
+        <div class="brand-sub">Clothing Brand</div>
       </div>
-      <h1>My App</h1>
+
+      <div class="status">
+        <span class="dot pulsing" id="status-dot"></span>
+        <span id="status-text">Connecting</span>
+      </div>
+      <h1 id="heading">MAHYAM Store</h1>
       <p id="message">
-        Unable to reach the live storefront right now. Please check your internet connection and tap
-        retry.
+        Connecting to the MAHYAM storefront. This will open automatically as soon as the connection
+        is ready.
       </p>
       <button type="button" id="retry-btn">Try Again</button>
+      <p class="hint" id="hint-text"></p>
     </main>
+
     <script>
-      function updateStatus() {
-        const statusEl = document.getElementById('status-text');
-        const msgEl = document.getElementById('message');
-        if (!navigator.onLine) {
-          statusEl.textContent = 'Offline Mode';
-          msgEl.textContent =
-            'You appear to be offline. Reconnect to Wi-Fi or mobile data and tap Try Again.';
-        } else {
-          statusEl.textContent = 'Server Unavailable';
-          msgEl.textContent =
-            'Connected to the internet, waiting for the hosted storefront. Tap Try Again to reload.';
+      (function () {
+        var metaEl = document.querySelector('meta[name="mahyam-server-url"]');
+        var DEFAULT_URL = (metaEl && metaEl.getAttribute('content')) || 'https://clothing-brand-rho-nine.vercel.app';
+
+        function getTargetUrl() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var target = params.get('target');
+            if (target && /^https?:\/\//i.test(target)) {
+              return target;
+            }
+          } catch (e) {
+            // Ignore malformed query string
+          }
+          return DEFAULT_URL;
         }
-      }
-      document.getElementById('retry-btn').addEventListener('click', function () {
-        window.location.reload();
-      });
-      window.addEventListener('online', function () {
-        window.location.reload();
-      });
-      window.addEventListener('offline', updateStatus);
-      updateStatus();
+
+        var targetUrl = getTargetUrl();
+        var statusEl = document.getElementById('status-text');
+        var dotEl = document.getElementById('status-dot');
+        var headingEl = document.getElementById('heading');
+        var msgEl = document.getElementById('message');
+        var retryBtn = document.getElementById('retry-btn');
+        var hintEl = document.getElementById('hint-text');
+
+        var isChecking = false;
+        var autoRetryTimer = null;
+
+        function setUi(state) {
+          if (state === 'checking') {
+            dotEl.classList.add('pulsing');
+            statusEl.textContent = 'Connecting';
+            headingEl.textContent = 'Opening MAHYAM';
+            msgEl.textContent = 'Checking your connection and loading the storefront...';
+            retryBtn.disabled = true;
+            retryBtn.textContent = 'Connecting...';
+            hintEl.textContent = '';
+            return;
+          }
+
+          dotEl.classList.remove('pulsing');
+          retryBtn.disabled = false;
+          retryBtn.textContent = 'Try Again';
+
+          if (navigator.onLine === false) {
+            statusEl.textContent = 'Connection Issue';
+            headingEl.textContent = 'Unable to Connect';
+            msgEl.textContent =
+              'Could not reach the MAHYAM store. Make sure Wi-Fi or mobile data is turned on, then tap Try Again.';
+            hintEl.textContent = 'Will reconnect automatically once internet is available.';
+          } else {
+            statusEl.textContent = 'Server Unreachable';
+            headingEl.textContent = 'Unable to Load Store';
+            msgEl.textContent =
+              'Your device could not reach the storefront right now. Try switching between Wi-Fi and mobile data, or disabling VPN / Private DNS, then tap Try Again.';
+            hintEl.textContent = 'Retrying automatically in the background...';
+          }
+        }
+
+        function probeAndNavigate(forceDirect) {
+          if (isChecking) return;
+          isChecking = true;
+          setUi('checking');
+
+          var probeUrl = targetUrl + (targetUrl.indexOf('?') === -1 ? '?' : '&') + '_ping=' + Date.now();
+          var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timeoutId = setTimeout(function () {
+            if (controller) controller.abort();
+          }, 7000);
+
+          fetch(probeUrl, {
+            method: 'GET',
+            mode: 'no-cors',
+            cache: 'no-store',
+            signal: controller ? controller.signal : undefined,
+          })
+            .then(function () {
+              clearTimeout(timeoutId);
+              if (autoRetryTimer) clearInterval(autoRetryTimer);
+              window.location.replace(targetUrl);
+            })
+            .catch(function () {
+              clearTimeout(timeoutId);
+              isChecking = false;
+              if (forceDirect) {
+                // Even if fetch was blocked by a WebView quirk, try navigating directly once on manual tap
+                window.location.replace(targetUrl);
+                return;
+              }
+              setUi('failed');
+            });
+        }
+
+        retryBtn.addEventListener('click', function () {
+          probeAndNavigate(true);
+        });
+
+        window.addEventListener('online', function () {
+          probeAndNavigate(false);
+        });
+
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) {
+            probeAndNavigate(false);
+          }
+        });
+
+        // Probe immediately instead of blindly trusting navigator.onLine (which is unreliable on some Android WebViews)
+        probeAndNavigate(false);
+
+        // Background auto-retry every 6 seconds while screen is visible
+        autoRetryTimer = setInterval(function () {
+          if (!document.hidden && !isChecking) {
+            probeAndNavigate(false);
+          }
+        }, 6000);
+      })();
     </script>
   </body>
 </html>

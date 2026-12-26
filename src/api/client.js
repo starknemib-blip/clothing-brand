@@ -12,14 +12,6 @@ const api = axios.create({
 });
 
 api.interceptors.request.use((config) => {
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
-    return Promise.reject({
-      status: 0,
-      code: 'OFFLINE',
-      message: 'No internet connection. Please reconnect and try again.',
-    });
-  }
-
   const token = typeof window !== 'undefined' ? localStorage.getItem('ma_token') : null;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
