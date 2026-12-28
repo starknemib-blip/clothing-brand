@@ -20,7 +20,10 @@ export default function CapacitorBridge() {
 
   useEffect(() => {
     pathnameRef.current = pathname;
-  }, [pathname]);
+    if (isNativeApp() && pathname.startsWith('/admin')) {
+      router.replace('/');
+    }
+  }, [pathname, router]);
 
   // Internet connectivity detection (prefer native Capacitor Network on mobile; browser events on web)
   useEffect(() => {
@@ -143,13 +146,13 @@ export default function CapacitorBridge() {
             const parsed = new URL(url);
             const path = `${parsed.pathname || '/'}${parsed.search || ''}`;
             if (path && path.startsWith('/')) {
-              router.push(path);
+              router.push(path.startsWith('/admin') ? '/' : path);
             }
           } catch {
             // Handle custom scheme like myapp://product/slug
             const cleaned = url.replace(/^[a-zA-Z0-9+.-]+:\/\//, '/').replace(/^\/+/, '/');
             if (cleaned.startsWith('/')) {
-              router.push(cleaned);
+              router.push(cleaned.startsWith('/admin') ? '/' : cleaned);
             }
           }
         });

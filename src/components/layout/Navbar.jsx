@@ -23,6 +23,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
 import { useStore } from '../../context/StoreContext';
 import { useNotifications } from '../../context/NotificationContext';
+import { isNativeApp } from '../../lib/capacitor';
 import BrandLogo from '../common/BrandLogo';
 
 const NAV_LINKS = [
@@ -42,6 +43,7 @@ export default function Navbar() {
   const [infoSidebarOpen, setInfoSidebarOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [nativeApp, setNativeApp] = useState(false);
 
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { itemCount, setDrawerOpen } = useCart();
@@ -49,6 +51,10 @@ export default function Navbar() {
   const { unreadCount, setDrawerOpen: setNotifOpen } = useNotifications();
   const router = useRouter();
   const pathname = usePathname() || '/';
+
+  useEffect(() => {
+    setNativeApp(isNativeApp());
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 40);
@@ -193,7 +199,7 @@ export default function Navbar() {
                       <p className="text-xs text-[#777777] truncate">{user.email}</p>
                     </div>
                     <Link
-                      href="/account"
+                      href="/account?tab=profile"
                       className="flex items-center gap-2.5 px-4 py-2 text-sm text-black hover:bg-[#f8f8f8] hover:text-[#f53f85]"
                     >
                       <User className="w-4 h-4" /> My Profile
@@ -204,7 +210,7 @@ export default function Navbar() {
                     >
                       <Package className="w-4 h-4" /> My Orders
                     </Link>
-                    {isAdmin && (
+                    {!nativeApp && isAdmin && (
                       <Link
                         href="/admin"
                         className="flex items-center gap-2.5 px-4 py-2 text-sm font-semibold text-[#f53f85] hover:bg-[#f8f8f8]"
@@ -417,22 +423,6 @@ export default function Navbar() {
                       {link.label}
                     </Link>
                   ))}
-                  <Link
-                    href="/track-order"
-                    onClick={() => setMobileOpen(false)}
-                    className="py-3 font-heading text-base font-semibold text-black hover:text-[#f53f85]"
-                  >
-                    Track Order
-                  </Link>
-                  {isAdmin && (
-                    <Link
-                      href="/admin"
-                      onClick={() => setMobileOpen(false)}
-                      className="py-3 font-heading text-base font-bold text-[#f53f85]"
-                    >
-                      Admin Dashboard
-                    </Link>
-                  )}
                 </nav>
               </div>
 
@@ -461,9 +451,9 @@ export default function Navbar() {
                   <Link
                     href="/auth"
                     onClick={() => setMobileOpen(false)}
-                    className="default-btn w-full"
+                    className="default-btn w-full rounded-xl"
                   >
-                    Login / Register
+                    Sign In / Create Account
                   </Link>
                 )}
               </div>

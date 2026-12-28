@@ -1,11 +1,18 @@
 'use client';
 
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { User, Heart, GitCompare, LogIn, Truck } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
+import { isNativeApp } from '../../lib/capacitor';
 
 export default function AnnouncementBar() {
   const { isAuthenticated, user, isAdmin } = useAuth();
+  const [nativeApp, setNativeApp] = useState(false);
+
+  useEffect(() => {
+    setNativeApp(isNativeApp());
+  }, []);
 
   return (
     <div className="store-announcement-bar bg-black text-[#d0d0d0] py-3 text-[13.5px] font-semibold">
@@ -57,7 +64,7 @@ export default function AnnouncementBar() {
             </Link>
           </li>
           <li>
-            {isAdmin ? (
+            {!nativeApp && isAdmin ? (
               <Link
                 href="/admin"
                 className="inline-flex items-center gap-1.5 text-[#f53f85] hover:text-white transition-colors"

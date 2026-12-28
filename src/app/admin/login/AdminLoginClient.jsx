@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { ShieldCheck, Lock, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { useAuth } from '@/context/AuthContext';
+import { isNativeApp } from '@/lib/capacitor';
 import BrandLogo from '@/components/common/BrandLogo';
 
 export default function AdminLoginPage() {
@@ -19,13 +20,19 @@ export default function AdminLoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  const blockedInApp = isNativeApp();
+
   useEffect(() => {
+    if (blockedInApp) {
+      router.replace('/');
+      return;
+    }
     if (isAuthenticated && isAdmin) {
       router.replace(redirectTo);
     }
-  }, [isAuthenticated, isAdmin, redirectTo, router]);
+  }, [blockedInApp, isAuthenticated, isAdmin, redirectTo, router]);
 
-  if (isAuthenticated && isAdmin) {
+  if (blockedInApp || (isAuthenticated && isAdmin)) {
     return null;
   }
 

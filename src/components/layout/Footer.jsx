@@ -130,7 +130,7 @@ export default function Footer() {
                 { label: 'Shopping Cart', to: '/cart' },
                 { label: 'Wishlist', to: '/account?tab=wishlist' },
                 { label: 'New Arrivals', to: '/shop?isNewArrival=true' },
-                { label: 'Admin Login', to: '/admin/login' },
+                { label: 'Help & Support', to: '/contact' },
               ].map((link) => (
                 <li key={link.label}>
                   <Link
