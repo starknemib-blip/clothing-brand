@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ShieldCheck, AlertCircle, Tag, MapPin, LocateFixed } from 'lucide-react';
+import { ShieldCheck, AlertCircle, Tag, MapPin, LocateFixed, Loader2, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { formatINR } from '@/api/client';
 import { getCurrentLocationAddress } from '@/lib/capacitor';
@@ -31,6 +31,7 @@ export default function CheckoutPage() {
   const [couponInput, setCouponInput] = useState('');
   const [processing, setProcessing] = useState(false);
   const [locating, setLocating] = useState(false);
+  const [detectedLabel, setDetectedLabel] = useState('');
 
   const defaultAddr = user?.addresses?.find((a) => a.isDefault) || user?.addresses?.[0];
   const [address, setAddress] = useState({
@@ -91,12 +92,16 @@ export default function CheckoutPage() {
       setAddress((prev) => ({
         ...prev,
         line1: geo.line1 || prev.line1,
+        line2: geo.line2 || prev.line2,
         city: geo.city || prev.city,
         state: geo.state || prev.state,
         postalCode: geo.postalCode || prev.postalCode,
         country: geo.country || prev.country || 'India',
       }));
-      toast.success('Address filled from your current GPS location');
+      const summary =
+        geo.displayName || [geo.line1, geo.city, geo.state, geo.postalCode].filter(Boolean).join(', ');
+      setDetectedLabel(summary);
+      toast.success('Address filled from your current location');
     } catch (err) {
       toast.error(err?.message || 'Unable to detect your location.');
     } finally {
@@ -242,12 +247,25 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={handleUseCurrentLocation}
                   disabled={locating}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border border-[#eeeeee] bg-[#f8f8f8] text-black hover:border-[#f53f85] hover:text-[#f53f85] transition-colors disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#f53f85]/35 bg-[#fff0f6] text-[#f53f85] hover:bg-[#f53f85] hover:text-white transition-colors disabled:opacity-60"
                 >
-                  <LocateFixed className="w-3.5 h-3.5 text-[#f53f85]" />
-                  {locating ? 'Locating...' : 'Use GPS Location'}
+                  {locating ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : (
+                    <LocateFixed className="w-3.5 h-3.5" />
+                  )}
+                  {locating ? 'Detecting Location...' : 'Use Current Location'}
                 </button>
               </div>
+
+              {detectedLabel && (
+                <div className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Location detected:</strong> {detectedLabel}
+                  </span>
+                </div>
+              )}
 
               {user?.addresses?.length > 0 && (
                 <div>

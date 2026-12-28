@@ -39,7 +39,7 @@ export const metadata = {
   appleWebApp: {
     capable: true,
     statusBarStyle: 'default',
-    title: 'My App',
+    title: 'MAHYAM',
   },
   openGraph: {
     title: 'MAHYAM | Fashion Clothing Store',

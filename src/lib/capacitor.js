@@ -46,65 +46,202 @@ export async function capturePhotoWithCamera(source = 'prompt') {
   return { file, dataUrl: photo.dataUrl };
 }
 
+function formatLocationError(err) {
+  const raw = String(err?.message || err || '').toLowerCase();
+  if (raw.includes('denied') || raw.includes('permission') || err?.code === 1) {
+    return new Error(
+      'Location permission was denied. Please allow Location access for MAHYAM in your phone settings.'
+    );
+  }
+  if (
+    raw.includes('disabled') ||
+    raw.includes('not enabled') ||
+    raw.includes('unavailable') ||
+    raw.includes('location services') ||
+    err?.code === 2
+  ) {
+    return new Error(
+      'Location / GPS is turned off. Please enable Location in your phone settings and try again.'
+    );
+  }
+  if (raw.includes('timeout') || raw.includes('timed out') || err?.code === 3) {
+    return new Error(
+      'Could not get a GPS lock in time. Please move near a window or turn on Wi-Fi/GPS and try again.'
+    );
+  }
+  return new Error(err?.message || 'Unable to detect your current location right now.');
+}
+
 /**
- * Retrieve GPS coordinates via Capacitor Geolocation (native) or browser Geolocation API (web)
- * and reverse-geocode into street/city/state/postalCode for shipping forms.
+ * Retrieve raw GPS coordinates via Capacitor Geolocation (native) or browser Geolocation API (web).
+ * Automatically falls back from high-accuracy GPS to fast network/Wi-Fi location when indoors.
+ */
+export async function getCurrentCoordinates() {
+  if (isNativeApp()) {
+    try {
+      const { Geolocation } = await import('@capacitor/geolocation');
+      let perms = await Geolocation.checkPermissions();
+      if (perms.location !== 'granted' && perms.coarseLocation !== 'granted') {
+        perms = await Geolocation.requestPermissions();
+      }
+      if (perms.location !== 'granted' && perms.coarseLocation !== 'granted') {
+        throw formatLocationError({ message: 'permission denied' });
+      }
+
+      let pos;
+      try {
+        pos = await Geolocation.getCurrentPosition({
+          enableHighAccuracy: true,
+          timeout: 9000,
+          maximumAge: 60000,
+        });
+      } catch (highAccErr) {
+        const msg = String(highAccErr?.message || '').toLowerCase();
+        if (msg.includes('denied') || msg.includes('disabled') || msg.includes('not enabled')) {
+          throw highAccErr;
+        }
+        // Fallback to fast network/Wi-Fi location indoors
+        pos = await Geolocation.getCurrentPosition({
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: 300000,
+        });
+      }
+
+      return {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+      };
+    } catch (err) {
+      throw formatLocationError(err);
+    }
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.geolocation) {
+    const getPos = (options) =>
+      new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(resolve, reject, options);
+      });
+
+    try {
+      let pos;
+      try {
+        pos = await getPos({
+          enableHighAccuracy: true,
+          timeout: 9000,
+          maximumAge: 60000,
+        });
+      } catch (highAccErr) {
+        if (highAccErr?.code === 1) throw highAccErr;
+        pos = await getPos({
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: 300000,
+        });
+      }
+      return {
+        latitude: pos.coords.latitude,
+        longitude: pos.coords.longitude,
+        accuracy: pos.coords.accuracy,
+      };
+    } catch (err) {
+      throw formatLocationError(err);
+    }
+  }
+
+  throw new Error('Location is not supported on this device.');
+}
+
+/**
+ * Calculate Haversine distance (in km) between two GPS points.
+ */
+export function calculateDistanceKm(lat1, lng1, lat2, lng2) {
+  if (
+    !Number.isFinite(lat1) ||
+    !Number.isFinite(lng1) ||
+    !Number.isFinite(lat2) ||
+    !Number.isFinite(lng2)
+  ) {
+    return null;
+  }
+  const R = 6371;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((lat1 * Math.PI) / 180) *
+      Math.cos((lat2 * Math.PI) / 180) *
+      Math.sin(dLng / 2) *
+      Math.sin(dLng / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return Math.round(R * c * 10) / 10;
+}
+
+/**
+ * Retrieve GPS coordinates and reverse-geocode into street/city/state/postalCode
+ * via our server-side /api/v1/location/reverse endpoint (with BigDataCloud fallback).
  */
 export async function getCurrentLocationAddress() {
-  let latitude;
-  let longitude;
+  const { latitude, longitude, accuracy } = await getCurrentCoordinates();
 
-  if (isNativeApp()) {
-    const { Geolocation } = await import('@capacitor/geolocation');
-    const perms = await Geolocation.requestPermissions();
-    if (perms.location !== 'granted' && perms.coarseLocation !== 'granted') {
-      throw new Error('Location permission was denied. Please enable GPS access in settings.');
+  // Primary: server-side reverse geocoder (reliable on Android/iOS WebViews with compliant headers)
+  try {
+    const apiBase = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
+    const res = await fetch(
+      `${apiBase}/location/reverse?lat=${encodeURIComponent(latitude)}&lon=${encodeURIComponent(
+        longitude
+      )}`,
+      { headers: { Accept: 'application/json' }, cache: 'no-store' }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.address && (data.address.line1 || data.address.city || data.address.postalCode)) {
+        return { ...data.address, latitude, longitude, accuracy };
+      }
     }
-    const pos = await Geolocation.getCurrentPosition({
-      enableHighAccuracy: true,
-      timeout: 12000,
-    });
-    latitude = pos.coords.latitude;
-    longitude = pos.coords.longitude;
-  } else if (typeof navigator !== 'undefined' && navigator.geolocation) {
-    const pos = await new Promise((resolve, reject) => {
-      navigator.geolocation.getCurrentPosition(resolve, reject, {
-        enableHighAccuracy: true,
-        timeout: 12000,
-      });
-    });
-    latitude = pos.coords.latitude;
-    longitude = pos.coords.longitude;
-  } else {
-    throw new Error('Geolocation is not supported on this device.');
+  } catch {
+    // Fall through to client fallback
   }
 
-  const res = await fetch(
-    `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(
-      latitude
-    )}&lon=${encodeURIComponent(longitude)}`,
-    { headers: { Accept: 'application/json' } }
-  );
-
-  if (!res.ok) {
-    return { latitude, longitude };
+  // Fallback: BigDataCloud direct free reverse geocoder (CORS-friendly)
+  try {
+    const res = await fetch(
+      `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${encodeURIComponent(
+        latitude
+      )}&longitude=${encodeURIComponent(longitude)}&localityLanguage=en`,
+      { headers: { Accept: 'application/json' }, cache: 'no-store' }
+    );
+    if (res.ok) {
+      const data = await res.json();
+      const city = data.city || data.locality || '';
+      const line1 = data.locality && data.locality !== city ? data.locality : city;
+      const state = data.principalSubdivision || '';
+      const postalCode = data.postcode || '';
+      const country = data.countryName || 'India';
+      const displayName = [line1, city, state, postalCode].filter(Boolean).join(', ');
+      if (line1 || city || state) {
+        return {
+          latitude,
+          longitude,
+          accuracy,
+          line1,
+          line2: '',
+          city,
+          state,
+          postalCode,
+          country,
+          displayName,
+        };
+      }
+    }
+  } catch {
+    // Handled below
   }
 
-  const geo = await res.json();
-  const addr = geo.address || {};
-  const line1Parts = [addr.house_number, addr.road, addr.suburb || addr.neighbourhood].filter(
-    Boolean
+  throw new Error(
+    'GPS located your position, but could not fetch the street address. Please enter your address manually.'
   );
-
-  return {
-    latitude,
-    longitude,
-    line1: line1Parts.join(', '),
-    city: addr.city || addr.town || addr.village || addr.county || '',
-    state: addr.state || '',
-    postalCode: addr.postcode || '',
-    country: addr.country || 'India',
-  };
 }
 
 /**

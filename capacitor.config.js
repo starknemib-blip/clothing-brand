@@ -44,7 +44,7 @@ if (serverUrl) {
 /** @type {import('@capacitor/cli').CapacitorConfig} */
 const config = {
   appId: 'com.nemiraj.myapp',
-  appName: 'My App',
+  appName: 'MAHYAM',
   webDir: 'capacitor-web',
   server: {
     androidScheme: 'https',
@@ -77,15 +77,15 @@ const config = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1800,
+      launchShowDuration: 1400,
       launchAutoHide: true,
-      launchFadeOutDuration: 300,
+      launchFadeOutDuration: 350,
       backgroundColor: '#ffffff',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
-      splashFullScreen: true,
-      splashImmersive: true,
+      splashFullScreen: false,
+      splashImmersive: false,
     },
     StatusBar: {
       style: 'DARK',

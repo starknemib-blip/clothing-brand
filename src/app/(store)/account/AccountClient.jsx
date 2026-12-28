@@ -16,9 +16,12 @@ import {
   EyeOff,
   ShoppingBag,
   ChevronRight,
+  LocateFixed,
+  Loader2,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import api, { formatINR } from '@/api/client';
+import { getCurrentLocationAddress } from '@/lib/capacitor';
 import { useAuth } from '@/context/AuthContext';
 import ProductCard from '@/components/common/ProductCard';
 
@@ -34,6 +37,7 @@ export default function AccountPage() {
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [showAddAddress, setShowAddAddress] = useState(false);
+  const [locatingAddress, setLocatingAddress] = useState(false);
 
   const [profileForm, setProfileForm] = useState({
     name: user?.name || '',
@@ -92,6 +96,26 @@ export default function AccountPage() {
       toast.error(err.message);
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDetectAddressLocation = async () => {
+    setLocatingAddress(true);
+    try {
+      const geo = await getCurrentLocationAddress();
+      setAddressForm((prev) => ({
+        ...prev,
+        line1: geo.line1 || prev.line1,
+        line2: geo.line2 || prev.line2,
+        city: geo.city || prev.city,
+        state: geo.state || prev.state,
+        postalCode: geo.postalCode || prev.postalCode,
+      }));
+      toast.success('Address filled from your current location');
+    } catch (err) {
+      toast.error(err?.message || 'Unable to detect your current location.');
+    } finally {
+      setLocatingAddress(false);
     }
   };
 
@@ -398,9 +422,24 @@ export default function AccountPage() {
                   onSubmit={handleAddAddress}
                   className="bg-white border border-[#eeeeee] rounded-2xl p-5 sm:p-6 space-y-3.5"
                 >
-                  <h3 className="font-heading text-base font-bold text-black m-0">
-                    New Delivery Address
-                  </h3>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="font-heading text-base font-bold text-black m-0">
+                      New Delivery Address
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleDetectAddressLocation}
+                      disabled={locatingAddress}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#f53f85]/35 bg-[#fff0f6] text-[#f53f85] hover:bg-[#f53f85] hover:text-white transition-colors disabled:opacity-60"
+                    >
+                      {locatingAddress ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <LocateFixed className="w-3.5 h-3.5" />
+                      )}
+                      {locatingAddress ? 'Detecting...' : 'Use Current Location'}
+                    </button>
+                  </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                     <input
                       type="text"
