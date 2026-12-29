@@ -77,15 +77,15 @@ const config = {
   },
   plugins: {
     SplashScreen: {
-      launchShowDuration: 1400,
+      launchShowDuration: 1500,
       launchAutoHide: true,
-      launchFadeOutDuration: 350,
+      launchFadeOutDuration: 300,
       backgroundColor: '#ffffff',
       androidSplashResourceName: 'splash',
       androidScaleType: 'CENTER_CROP',
       showSpinner: false,
-      splashFullScreen: false,
-      splashImmersive: false,
+      splashFullScreen: true,
+      splashImmersive: true,
     },
     StatusBar: {
       style: 'DARK',
