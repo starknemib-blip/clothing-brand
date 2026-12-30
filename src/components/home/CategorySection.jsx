@@ -1,47 +1,101 @@
 'use client';
 
 import Link from 'next/link';
+import {
+  LayoutGrid,
+  Shirt,
+  Sparkles,
+  ShoppingBag,
+  Tag,
+  MoreHorizontal,
+  Crown,
+} from 'lucide-react';
 
-export default function CategorySection({ categories = [] }) {
-  const cards = categories.slice(0, 3);
+const ICON_BY_SLUG = {
+  all: LayoutGrid,
+  women: Crown,
+  men: Shirt,
+  kids: Sparkles,
+  new: Tag,
+  accessories: ShoppingBag,
+};
+
+export default function CategorySection({
+  categories = [],
+  activeCategory = 'all',
+  onSelectCategory,
+}) {
+  const dynamicItems = categories.slice(0, 4).map((cat) => ({
+    id: cat.slug,
+    label: cat.name.replace(/'s\s*Fashion/i, '').replace(/\s*Collection/i, '').trim(),
+    href: `/shop?category=${encodeURIComponent(cat.slug)}`,
+    Icon: ICON_BY_SLUG[cat.slug] || ShoppingBag,
+  }));
+
+  const items = [
+    { id: 'all', label: 'All', href: '/shop', Icon: LayoutGrid },
+    ...(dynamicItems.length > 0
+      ? dynamicItems
+      : [
+          { id: 'women', label: 'Women', href: '/shop?category=women', Icon: Crown },
+          { id: 'men', label: 'Men', href: '/shop?category=men', Icon: Shirt },
+          { id: 'kids', label: 'Kids', href: '/shop?category=kids', Icon: Sparkles },
+        ]),
+    { id: 'new', label: 'New', href: '/shop?isNewArrival=true', Icon: Tag },
+    { id: 'more', label: 'More', href: '/shop', Icon: MoreHorizontal, isLinkOnly: true },
+  ];
 
   return (
-    <section className="pt-20 pb-14 bg-white">
+    <section className="py-3 sm:py-5 bg-white">
       <div className="container-xton">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-          {cards.map((cat, idx) => (
-            <div
-              key={cat._id || cat.slug}
-              className="group relative overflow-hidden rounded-[5px] aspect-[4/3] bg-[#f5f5f5]"
-            >
-              <img
-                src={cat.image}
-                alt={cat.name}
-                loading="lazy"
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
+        <div className="flex items-start justify-between sm:justify-center gap-3 sm:gap-8 overflow-x-auto pb-1 no-scrollbar">
+          {items.map(({ id, label, href, Icon, isLinkOnly }) => {
+            const isActive = activeCategory === id;
 
-              {/* Exact Xton .single-categories-box .content */}
-              <div className="absolute right-0 bottom-0 p-6 text-right z-10">
-                <span className="block text-[14px] font-semibold text-white mb-1 transition-transform duration-500 translate-y-4 group-hover:-translate-y-2">
-                  {idx === 0 ? "Don't Miss Today" : idx === 1 ? 'New Collection' : 'Fresh Styles'}
-                </span>
-                <h3 className="font-heading text-[26px] sm:text-[28px] font-bold text-white leading-tight transition-transform duration-500 translate-y-4 group-hover:-translate-y-2">
-                  {cat.name}
-                </h3>
-                <span className="inline-block mt-3 border border-[#f53f85] bg-[#f53f85] text-white px-5 py-2 text-[13px] font-semibold uppercase opacity-0 translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500">
-                  Discover Now
-                </span>
-              </div>
+            const circleClass = `w-13 h-13 sm:w-15 sm:h-15 rounded-full flex items-center justify-center transition-all duration-200 ${
+              isActive
+                ? 'bg-black text-white shadow-[0_6px_16px_rgba(0,0,0,0.18)]'
+                : 'bg-[#F6F4F0] text-[#1A1A1A] hover:bg-[#E8E2D9]'
+            }`;
 
-              <Link
-                href={`/shop?category=${cat.slug}`}
-                aria-label={cat.name}
-                className="absolute inset-0 z-20"
-              />
-            </div>
-          ))}
+            const content = (
+              <>
+                <span className={circleClass} style={{ width: '54px', height: '54px' }}>
+                  <Icon className="w-5 h-5" strokeWidth={1.7} />
+                </span>
+                <span
+                  className={`mt-2 text-[11.5px] sm:text-xs tracking-tight text-center line-clamp-1 ${
+                    isActive ? 'text-black font-semibold' : 'text-[#6E6962] font-medium'
+                  }`}
+                >
+                  {label}
+                </span>
+              </>
+            );
+
+            if (isLinkOnly || !onSelectCategory) {
+              return (
+                <Link
+                  key={id}
+                  href={href}
+                  className="flex flex-col items-center shrink-0 min-w-[58px]"
+                >
+                  {content}
+                </Link>
+              );
+            }
+
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => onSelectCategory(id)}
+                className="flex flex-col items-center shrink-0 min-w-[58px]"
+              >
+                {content}
+              </button>
+            );
+          })}
         </div>
       </div>
     </section>

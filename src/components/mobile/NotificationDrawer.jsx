@@ -84,10 +84,10 @@ export default function NotificationDrawer() {
             <div className="px-6 py-4 border-b border-[#eeeeee] flex items-center justify-between">
               <div>
                 <h2 className="font-heading text-xl font-bold text-black flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-[#f53f85]" />
+                  <Bell className="w-5 h-5 text-black" />
                   Notifications
                   {unreadCount > 0 && (
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-[#f53f85] text-white font-bold">
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-black text-white font-bold">
                       {unreadCount}
                     </span>
                   )}
@@ -95,7 +95,7 @@ export default function NotificationDrawer() {
                 <p className="text-[11px] text-[#777777] mt-0.5 flex items-center gap-1.5">
                   <Radio
                     className={`w-3 h-3 ${
-                      socketConnected ? 'text-emerald-600 animate-pulse' : 'text-[#f53f85]'
+                      socketConnected ? 'text-emerald-600 animate-pulse' : 'text-black'
                     }`}
                   />
                   {socketConnected ? 'Socket.IO Live Push Active' : 'Live Sync Active'}
@@ -105,7 +105,7 @@ export default function NotificationDrawer() {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close notifications"
-                className="p-2 text-black hover:text-[#f53f85]"
+                className="p-2 text-black hover:text-black"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -133,7 +133,7 @@ export default function NotificationDrawer() {
                 <button
                   type="button"
                   onClick={markAllRead}
-                  className="text-[11px] font-semibold text-[#f53f85] hover:underline inline-flex items-center gap-1"
+                  className="text-[11px] font-semibold text-black hover:underline inline-flex items-center gap-1"
                 >
                   <CheckCheck className="w-3.5 h-3.5" /> Mark all read
                 </button>
@@ -141,14 +141,14 @@ export default function NotificationDrawer() {
             </div>
 
             {/* Enable Mobile Push Banner */}
-            <div className="px-6 py-3 bg-[#fff5f9] border-b border-[#f53f85]/20 flex items-center justify-between gap-3">
+            <div className="px-6 py-3 bg-[#fff5f9] border-b border-[#E8E2D9] flex items-center justify-between gap-3">
               <p className="text-xs text-black m-0">
                 Get instant alerts for order location &amp; exclusive offers.
               </p>
               <button
                 type="button"
                 onClick={enableMobileAlerts}
-                className="px-3 py-1.5 bg-[#f53f85] text-white text-[11px] font-bold uppercase shrink-0 inline-flex items-center gap-1 hover:bg-black transition-colors"
+                className="px-3 py-1.5 bg-black text-white text-[11px] font-bold uppercase shrink-0 inline-flex items-center gap-1 hover:bg-black transition-colors"
               >
                 <BellRing className="w-3.5 h-3.5" /> Enable
               </button>
@@ -178,7 +178,7 @@ export default function NotificationDrawer() {
                             n.type === 'order'
                               ? 'bg-black text-white'
                               : n.type === 'offer'
-                              ? 'bg-[#f53f85]/15 text-[#f53f85]'
+                              ? 'bg-black/15 text-black'
                               : 'bg-amber-100 text-amber-800'
                           }`}
                         >
@@ -190,7 +190,7 @@ export default function NotificationDrawer() {
                               {n.title}
                             </p>
                             {!n.isRead && (
-                              <span className="w-2 h-2 rounded-full bg-[#f53f85] shrink-0" />
+                              <span className="w-2 h-2 rounded-full bg-black shrink-0" />
                             )}
                           </div>
                           <p className="text-xs text-[#666666] mt-1 leading-relaxed m-0">
@@ -209,7 +209,7 @@ export default function NotificationDrawer() {
                               <button
                                 type="button"
                                 onClick={(e) => copyCode(e, n.couponCode)}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#f8f8f8] border border-dashed border-[#f53f85] text-[11px] font-bold text-[#f53f85] hover:bg-[#f53f85] hover:text-white transition-colors"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 bg-[#f8f8f8] border border-dashed border-black text-[11px] font-bold text-black hover:bg-[#222222] hover:text-white transition-colors"
                               >
                                 <Copy className="w-3 h-3" /> {n.couponCode}
                               </button>

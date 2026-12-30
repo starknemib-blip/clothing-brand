@@ -218,7 +218,7 @@ export default function OrderTrackPage() {
       <div className="container-xton max-w-5xl">
         {/* Clean Header */}
         <div className="text-center mb-6 sm:mb-8">
-          <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#f53f85] mb-1.5">
+          <span className="inline-block text-xs font-bold uppercase tracking-widest text-black mb-1.5">
             Live Order Tracking
           </span>
           <h1 className="font-heading text-2xl sm:text-3xl font-bold text-black m-0">
@@ -240,12 +240,12 @@ export default function OrderTrackPage() {
             placeholder="Enter Order Number (e.g. MA-261204-7392)"
             value={orderNumber}
             onChange={(e) => setOrderNumber(e.target.value)}
-            className="flex-1 h-12 rounded-xl bg-[#fafafa] border border-[#e8e8e8] px-4 text-sm text-black placeholder:text-[#999999] focus:border-[#f53f85] focus:bg-white focus:outline-none"
+            className="flex-1 h-12 rounded-xl bg-[#fafafa] border border-[#e8e8e8] px-4 text-sm text-black placeholder:text-[#999999] focus:border-black focus:bg-white focus:outline-none"
           />
           <button
             type="submit"
             disabled={loading}
-            className="h-12 px-6 rounded-xl bg-[#f53f85] hover:bg-black text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 shrink-0"
+            className="h-12 px-6 rounded-xl bg-black hover:bg-black text-white text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60 shrink-0"
           >
             <Search className="w-4 h-4" />
             {loading ? 'Locating...' : 'Track Order'}
@@ -264,8 +264,8 @@ export default function OrderTrackPage() {
                   onClick={() => quickSelectOrder(o.orderNumber)}
                   className={`px-3.5 py-1.5 rounded-full border font-semibold transition-colors ${
                     order?.orderNumber === o.orderNumber
-                      ? 'bg-[#f53f85] text-white border-[#f53f85]'
-                      : 'bg-white border-[#e5e5e5] text-black hover:border-[#f53f85]'
+                      ? 'bg-black text-white border-black'
+                      : 'bg-white border-[#e5e5e5] text-black hover:border-black'
                   }`}
                 >
                   {o.orderNumber} • {o.orderStatus}
@@ -275,7 +275,7 @@ export default function OrderTrackPage() {
           ) : !isAuthenticated ? (
             <Link
               href="/auth?from=%2Ftrack-order"
-              className="text-xs font-semibold text-[#f53f85] hover:underline"
+              className="text-xs font-semibold text-black hover:underline"
             >
               Sign in to view and track your orders automatically →
             </Link>
@@ -290,7 +290,7 @@ export default function OrderTrackPage() {
               <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#f0f0f0]">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs uppercase tracking-wider text-[#f53f85] font-bold">
+                    <span className="text-xs uppercase tracking-wider text-black font-bold">
                       {order.orderNumber}
                     </span>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-semibold">
@@ -303,7 +303,7 @@ export default function OrderTrackPage() {
                   </h2>
                   <p className="text-xs text-[#666666] mt-1.5 mb-0 flex flex-wrap items-center gap-x-3 gap-y-1">
                     <span className="inline-flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5 text-[#f53f85]" />
+                      <Clock className="w-3.5 h-3.5 text-black" />
                       {order.courier?.etaText || 'Live dispatch active'}
                     </span>
                     {order.trackingNumber && (
@@ -319,7 +319,7 @@ export default function OrderTrackPage() {
                     type="button"
                     onClick={() => fetchOrder(order.orderNumber, { silent: true })}
                     disabled={refreshing}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#e8e8e8] bg-[#fafafa] text-xs font-semibold text-black hover:border-[#f53f85] transition-colors"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#e8e8e8] bg-[#fafafa] text-xs font-semibold text-black hover:border-black transition-colors"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
                     Refresh
@@ -344,7 +344,7 @@ export default function OrderTrackPage() {
                         <div key={st} className="text-center">
                           <div
                             className={`h-2 rounded-full mb-2 transition-all ${
-                              completed ? 'bg-[#f53f85]' : 'bg-[#ececec]'
+                              completed ? 'bg-black' : 'bg-[#ececec]'
                             } ${active ? 'animate-pulse' : ''}`}
                           />
                           <span
@@ -366,8 +366,8 @@ export default function OrderTrackPage() {
             <div className="bg-white border border-[#eeeeee] rounded-2xl p-5 sm:p-6 shadow-[0_6px_24px_rgba(0,0,0,0.04)] space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="flex items-start gap-3">
-                  <div className="w-11 h-11 rounded-xl bg-[#fff0f6] border border-[#f53f85]/20 flex items-center justify-center shrink-0">
-                    <MapPin className="w-5 h-5 text-[#f53f85]" />
+                  <div className="w-11 h-11 rounded-xl bg-[#F6F4F0] border border-[#E8E2D9] flex items-center justify-center shrink-0">
+                    <MapPin className="w-5 h-5 text-black" />
                   </div>
                   <div>
                     <p className="text-[11px] uppercase tracking-wider text-[#888888] font-semibold m-0">
@@ -388,7 +388,7 @@ export default function OrderTrackPage() {
                     type="button"
                     onClick={handleDetectMyLocation}
                     disabled={locatingMe}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#f53f85]/35 bg-[#fff0f6] text-[#f53f85] hover:bg-[#f53f85] hover:text-white text-xs font-semibold transition-colors disabled:opacity-60"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[#E8E2D9] bg-[#F6F4F0] text-black hover:bg-[#222222] hover:text-white text-xs font-semibold transition-colors disabled:opacity-60"
                   >
                     {locatingMe ? (
                       <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -434,7 +434,7 @@ export default function OrderTrackPage() {
                     <div className="text-xs text-black font-semibold mt-0.5">
                       <span>{myLocation.displayName || `${myLocation.city}, ${myLocation.state}`}</span>
                       {distanceFromMeKm !== null && (
-                        <span className="block text-[#f53f85] mt-0.5">
+                        <span className="block text-black mt-0.5">
                           Parcel is ~{distanceFromMeKm} km from you right now
                         </span>
                       )}
@@ -454,7 +454,7 @@ export default function OrderTrackPage() {
               <div className="lg:col-span-7 bg-white border border-[#eeeeee] rounded-2xl p-5 sm:p-6 shadow-[0_6px_24px_rgba(0,0,0,0.04)] space-y-5">
                 <div className="flex items-center justify-between">
                   <h3 className="font-heading text-lg font-bold text-black flex items-center gap-2 m-0">
-                    <Navigation className="w-4 h-4 text-[#f53f85]" /> Shipment Timeline
+                    <Navigation className="w-4 h-4 text-black" /> Shipment Timeline
                   </h3>
                   <span className="text-xs text-[#777777]">
                     {(order.trackingHistory || []).length} update(s)
@@ -466,7 +466,7 @@ export default function OrderTrackPage() {
                     <div key={i} className="flex gap-4 items-start relative pl-1">
                       <CheckCircle2
                         className={`w-4 h-4 mt-0.5 shrink-0 bg-white z-10 ${
-                          i === 0 ? 'text-[#f53f85]' : 'text-black'
+                          i === 0 ? 'text-black' : 'text-black'
                         }`}
                       />
                       <div className="flex-1 min-w-0">
@@ -480,7 +480,7 @@ export default function OrderTrackPage() {
                           <p className="text-xs text-[#666666] mt-0.5 mb-0">{ev.note}</p>
                         )}
                         {ev.location && (
-                          <p className="text-[11px] text-[#f53f85] font-semibold mt-1 mb-0 flex items-center gap-1">
+                          <p className="text-[11px] text-black font-semibold mt-1 mb-0 flex items-center gap-1">
                             <MapPin className="w-3 h-3" /> {ev.location}
                           </p>
                         )}
@@ -494,7 +494,7 @@ export default function OrderTrackPage() {
               <div className="lg:col-span-5 space-y-5">
                 <div className="bg-white border border-[#eeeeee] rounded-2xl p-5 sm:p-6 shadow-[0_6px_24px_rgba(0,0,0,0.04)] space-y-4">
                   <h3 className="font-heading text-lg font-bold text-black flex items-center gap-2 m-0">
-                    <Truck className="w-4 h-4 text-[#f53f85]" /> Courier Details
+                    <Truck className="w-4 h-4 text-black" /> Courier Details
                   </h3>
                   <div className="bg-[#fafafa] border border-[#eeeeee] rounded-xl p-4 space-y-2 text-xs">
                     <div className="flex justify-between gap-2">
@@ -520,7 +520,7 @@ export default function OrderTrackPage() {
                   {order.courier?.phone && (
                     <a
                       href={`tel:${order.courier.phone.replace(/\s+/g, '')}`}
-                      className="w-full h-11 rounded-xl border border-black text-black hover:bg-[#f53f85] hover:border-[#f53f85] hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
+                      className="w-full h-11 rounded-xl border border-black text-black hover:bg-[#222222] hover:border-black hover:text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-colors"
                     >
                       <Phone className="w-3.5 h-3.5" /> Call Courier ({order.courier.phone})
                     </a>
@@ -530,7 +530,7 @@ export default function OrderTrackPage() {
                 {order.items?.length > 0 && (
                   <div className="bg-white border border-[#eeeeee] rounded-2xl p-5 sm:p-6 shadow-[0_6px_24px_rgba(0,0,0,0.04)] space-y-3">
                     <h3 className="font-heading text-base font-bold text-black flex items-center gap-2 m-0">
-                      <Package className="w-4 h-4 text-[#f53f85]" /> Parcel Contents (
+                      <Package className="w-4 h-4 text-black" /> Parcel Contents (
                       {order.items.length})
                     </h3>
                     <div className="divide-y divide-[#f0f0f0]">
@@ -544,7 +544,7 @@ export default function OrderTrackPage() {
                           <div className="flex-1 min-w-0">
                             <Link
                               href={`/product/${item.slug}`}
-                              className="text-xs font-bold text-black hover:text-[#f53f85] line-clamp-1"
+                              className="text-xs font-bold text-black hover:text-black line-clamp-1"
                             >
                               {item.name}
                             </Link>

@@ -218,13 +218,13 @@ export default function CapacitorBridge() {
       style={{ paddingTop: 'calc(env(safe-area-inset-top) + 10px)' }}
     >
       <span className="flex items-center gap-2 font-medium">
-        <WifiOff className="w-4 h-4 text-[#f53f85] shrink-0" />
+        <WifiOff className="w-4 h-4 text-[#E8E2D9] shrink-0" />
         No internet connection. Reconnect to browse &amp; place orders.
       </span>
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="inline-flex items-center gap-1 px-2.5 py-1 bg-[#f53f85] text-white text-[11px] uppercase font-semibold shrink-0"
+        className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white text-black text-[11px] uppercase font-semibold shrink-0"
       >
         <RefreshCw className="w-3 h-3" /> Retry
       </button>

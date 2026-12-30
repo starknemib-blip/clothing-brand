@@ -1,19 +1,19 @@
-import { Cabin, Lato } from 'next/font/google';
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from 'next/font/google';
 import Script from 'next/script';
 import Providers from '@/components/Providers';
 import './globals.css';
 
-const cabin = Cabin({
+const cormorant = Cormorant_Garamond({
   subsets: ['latin'],
   weight: ['400', '500', '600', '700'],
-  variable: '--font-cabin',
+  variable: '--font-serif',
   display: 'swap',
 });
 
-const lato = Lato({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  weight: ['300', '400', '700', '900'],
-  variable: '--font-lato',
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans',
   display: 'swap',
 });
 
@@ -22,15 +22,15 @@ export const viewport = {
   initialScale: 1,
   maximumScale: 5,
   viewportFit: 'cover',
-  themeColor: '#f53f85',
+  themeColor: '#ffffff',
 };
 
 export const metadata = {
   title: {
-    default: 'MAHYAM — Fashion Clothing Store',
+    default: 'MAHYAM — Luxury • Style • You',
     template: '%s | MAHYAM',
   },
-  description: 'MAHYAM Clothing Brand — Modern fashion e-commerce store for Women, Men, and Kids.',
+  description: 'MAHYAM Clothing Brand — Minimal, modern luxury fashion for Women, Men, and Kids.',
   manifest: '/manifest.json',
   icons: {
     icon: '/mahyam-logo.png',
@@ -42,16 +42,16 @@ export const metadata = {
     title: 'MAHYAM',
   },
   openGraph: {
-    title: 'MAHYAM | Fashion Clothing Store',
-    description: 'Shop latest collections, new arrivals, best sellers, and exclusive seasonal offers at MAHYAM.',
+    title: 'MAHYAM | Luxury • Style • You',
+    description: 'Discover minimal, modern fashion collections at MAHYAM.',
     type: 'website',
   },
 };
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`scroll-smooth ${cabin.variable} ${lato.variable}`}>
-      <body className="bg-white text-[#000000] font-sans antialiased selection:bg-[#f53f85]/20 selection:text-black overflow-x-clip">
+    <html lang="en" className={`scroll-smooth ${cormorant.variable} ${jakarta.variable}`}>
+      <body className="bg-white text-[#000000] font-sans antialiased selection:bg-[#E8E2D9] selection:text-black overflow-x-clip">
         <Providers>{children}</Providers>
         <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive" />
       </body>

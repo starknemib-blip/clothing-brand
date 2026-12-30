@@ -3,20 +3,19 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
+import { MonogramMark } from '../common/BrandLogo';
 
 const FALLBACK_SLIDES = [
   {
     _id: 'slide-1',
-    eyebrow: 'Limited Time Offer!',
-    title: 'Winter-Spring Collection!',
-    subtitle: 'Take 20% Off New Season Must-Haves with code MAHYAM20',
-    ctaText: "Shop Women's",
-    ctaLink: '/shop?category=women',
-    secondaryCtaText: "Shop Men's",
-    secondaryCtaLink: '/shop?category=men',
+    eyebrow: 'NEW SEASON',
+    title: 'Up to 40% Off',
+    subtitle: 'Shop the latest collection',
+    ctaText: 'Shop Now',
+    ctaLink: '/shop',
     imageUrl:
-      'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1920&q=85',
+      'https://images.unsplash.com/photo-1483985988355-763728e1935b?auto=format&fit=crop&w=1600&q=85',
   },
 ];
 
@@ -37,104 +36,113 @@ export default function HeroSlider({ banners = [] }) {
   const goNext = () => setIndex((prev) => (prev + 1) % slides.length);
 
   return (
-    <section className="relative h-[540px] sm:h-[620px] lg:h-[700px] w-full overflow-hidden bg-[#f5f5f5] group">
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={current._id || index}
-          initial={{ opacity: 0.4 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0.4 }}
-          transition={{ duration: 0.6 }}
-          className="absolute inset-0"
-        >
-          <img
-            src={current.imageUrl}
-            alt={current.title}
-            className="w-full h-full object-cover object-top"
-          />
-          <div className="absolute inset-0 bg-black/35" />
-        </motion.div>
-      </AnimatePresence>
-
-      {/* Xton .main-banner-content */}
-      <div className="relative z-10 h-full container-xton flex items-center justify-center text-center">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={`hero-copy-${current._id || index}`}
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -15 }}
-            transition={{ duration: 0.45 }}
-            className="max-w-3xl text-white px-2"
-          >
-            <span className="block text-[16px] sm:text-[18px] font-semibold text-white mb-2">
-              {current.eyebrow || 'Limited Time Offer!'}
-            </span>
-            <h1 className="font-heading text-[38px] sm:text-[54px] lg:text-[64px] font-bold text-white leading-[1.1] mb-3">
-              {current.title}
-            </h1>
-            {current.subtitle && (
-              <p className="text-[15px] sm:text-[17px] text-white/95 font-medium max-w-xl mx-auto">
-                {current.subtitle}
-              </p>
-            )}
-
-            <div className="mt-7 flex flex-wrap items-center justify-center gap-3.5">
-              <Link
-                href={current.ctaLink || '/shop'}
-                className="inline-flex items-center justify-center border border-[#f53f85] bg-[#f53f85] text-white hover:bg-white hover:text-black hover:border-white px-7 py-3 text-[14px] uppercase font-semibold transition-all duration-300"
-              >
-                {current.ctaText || "Shop Women's"}
-              </Link>
-              {current.secondaryCtaText && (
-                <Link
-                  href={current.secondaryCtaLink || '/shop'}
-                  className="inline-flex items-center justify-center border border-white bg-transparent text-white hover:bg-[#f53f85] hover:border-[#f53f85] px-7 py-3 text-[14px] uppercase font-semibold transition-all duration-300"
-                >
-                  {current.secondaryCtaText}
-                </Link>
-              )}
-            </div>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      {/* Xton Owl-style Round Left/Right Arrows */}
-      {slides.length > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous slide"
-            className="absolute left-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white text-black hover:bg-[#f53f85] hover:text-white flex items-center justify-center shadow-md transition-all duration-300 opacity-85 sm:opacity-0 sm:group-hover:opacity-100"
-          >
-            <ChevronLeft className="w-5 h-5" />
-          </button>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next slide"
-            className="absolute right-5 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-white text-black hover:bg-[#f53f85] hover:text-white flex items-center justify-center shadow-md transition-all duration-300 opacity-85 sm:opacity-0 sm:group-hover:opacity-100"
-          >
-            <ChevronRight className="w-5 h-5" />
-          </button>
-
-          {/* Dots */}
-          <div className="absolute bottom-6 inset-x-0 z-20 flex items-center justify-center gap-2.5">
-            {slides.map((s, idx) => (
-              <button
-                key={s._id || idx}
-                type="button"
-                aria-label={`Slide ${idx + 1}`}
-                onClick={() => setIndex(idx)}
-                className={`w-3 h-3 rounded-full transition-all ${
-                  idx === index % slides.length ? 'bg-[#f53f85] scale-110' : 'bg-white/70'
-                }`}
+    <section className="pt-2 pb-4 sm:pt-4 sm:pb-6 bg-white">
+      <div className="container-xton">
+        <div className="relative h-[220px] sm:h-[340px] lg:h-[440px] w-full overflow-hidden rounded-[22px] sm:rounded-[28px] bg-[#111111] group shadow-[0_14px_40px_rgba(0,0,0,0.1)]">
+          {/* Editorial Background Image */}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={current._id || index}
+              initial={{ opacity: 0.35, scale: 1.03 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0.35 }}
+              transition={{ duration: 0.55 }}
+              className="absolute inset-0"
+            >
+              <img
+                src={current.imageUrl}
+                alt={current.title}
+                className="w-full h-full object-cover object-center sm:object-top"
               />
-            ))}
+              {/* Luxury Dark-to-Warm Gradient matching mockup */}
+              <div className="absolute inset-0 bg-gradient-to-r from-[#0A0A0A] via-[#0A0A0A]/80 to-[#0A0A0A]/25" />
+            </motion.div>
+          </AnimatePresence>
+
+          {/* Subtle Architectural M Watermark on Right */}
+          <div className="pointer-events-none absolute right-4 sm:right-10 top-5 sm:top-8 opacity-20">
+            <MonogramMark className="w-24 h-18 sm:w-40 sm:h-28 text-white" />
           </div>
-        </>
-      )}
+
+          {/* Left-Aligned Luxury Editorial Copy */}
+          <div className="relative z-10 h-full flex items-center px-6 sm:px-12 lg:px-16">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={`hero-copy-${current._id || index}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.35 }}
+                className="max-w-lg text-white"
+              >
+                <span className="block text-[10px] sm:text-xs uppercase tracking-[0.24em] text-[#E8E2D9] font-medium mb-1.5 sm:mb-2.5">
+                  {current.eyebrow || 'NEW SEASON'}
+                </span>
+                <h1 className="font-serif text-[28px] sm:text-[46px] lg:text-[56px] font-medium text-white leading-[1.06] mb-1.5 sm:mb-3 line-clamp-2">
+                  {current.title}
+                </h1>
+                {current.subtitle && (
+                  <p className="text-[12px] sm:text-[15px] text-white/80 font-normal line-clamp-1 sm:line-clamp-2 max-w-md mb-0">
+                    {current.subtitle}
+                  </p>
+                )}
+
+                <div className="mt-4 sm:mt-6 flex flex-wrap items-center gap-3">
+                  <Link
+                    href={current.ctaLink || '/shop'}
+                    className="inline-flex items-center gap-2 rounded-full bg-white text-black hover:bg-[#E8E2D9] px-5 sm:px-7 py-2 sm:py-3 text-[12px] sm:text-[13.5px] font-semibold transition-colors shadow-sm"
+                  >
+                    <span>{current.ctaText || 'Shop Now'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Desktop Prev / Next Arrows */}
+          {slides.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={goPrev}
+                aria-label="Previous slide"
+                className="hidden sm:flex absolute left-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 text-black hover:bg-white items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <ChevronLeft className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNext}
+                aria-label="Next slide"
+                className="hidden sm:flex absolute right-4 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-white/90 text-black hover:bg-white items-center justify-center shadow-md opacity-0 group-hover:opacity-100 transition-opacity"
+              >
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </>
+          )}
+        </div>
+
+        {/* Minimalist Pill Dots Underneath Card (Exact Mockup Match) */}
+        {slides.length > 1 && (
+          <div className="mt-3.5 flex items-center justify-center gap-1.5">
+            {slides.map((s, idx) => {
+              const active = idx === index % slides.length;
+              return (
+                <button
+                  key={s._id || idx}
+                  type="button"
+                  aria-label={`Slide ${idx + 1}`}
+                  onClick={() => setIndex(idx)}
+                  className={`h-1.5 rounded-full transition-all duration-300 ${
+                    active ? 'w-5 bg-black' : 'w-1.5 bg-[#D9D4CC] hover:bg-[#99938B]'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
+      </div>
     </section>
   );
 }

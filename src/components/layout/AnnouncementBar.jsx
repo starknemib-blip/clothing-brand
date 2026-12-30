@@ -24,12 +24,12 @@ export default function AnnouncementBar() {
             Call:{' '}
             <a
               href="tel:+912240908800"
-              className="text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
+              className="text-[#d0d0d0] hover:text-white transition-colors"
             >
               +91 77951 58927
             </a>
           </li>
-          <li className="hidden sm:inline-block text-[#f53f85]">
+          <li className="hidden sm:inline-block text-[#E8E2D9]">
             Free Shipping Above ₹4,999 • Code: MAHYAM15
           </li>
         </ul>
@@ -39,7 +39,7 @@ export default function AnnouncementBar() {
           <li className="pr-3.5 mr-3.5 border-r border-[#636161]">
             <Link
               href={isAuthenticated ? '/account' : '/auth'}
-              className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-white transition-colors"
             >
               <User className="w-3.5 h-3.5" />
               {isAuthenticated ? user.name.split(' ')[0] : 'My Account'}
@@ -48,7 +48,7 @@ export default function AnnouncementBar() {
           <li className="pr-3.5 mr-3.5 border-r border-[#636161]">
             <Link
               href={isAuthenticated ? '/account?tab=wishlist' : '/auth'}
-              className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-white transition-colors"
             >
               <Heart className="w-3.5 h-3.5" />
               Wishlist
@@ -57,7 +57,7 @@ export default function AnnouncementBar() {
           <li className="pr-3.5 mr-3.5 border-r border-[#636161]">
             <Link
               href="/track-order"
-              className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
+              className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-white transition-colors"
             >
               <Truck className="w-3.5 h-3.5" />
               Track Order
@@ -67,7 +67,7 @@ export default function AnnouncementBar() {
             {!nativeApp && isAdmin ? (
               <Link
                 href="/admin"
-                className="inline-flex items-center gap-1.5 text-[#f53f85] hover:text-white transition-colors"
+                className="inline-flex items-center gap-1.5 text-[#E8E2D9] hover:text-white transition-colors"
               >
                 <GitCompare className="w-3.5 h-3.5" />
                 Admin
@@ -75,7 +75,7 @@ export default function AnnouncementBar() {
             ) : (
               <Link
                 href={isAuthenticated ? '/account?tab=orders' : '/auth'}
-                className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-[#f53f85] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[#d0d0d0] hover:text-white transition-colors"
               >
                 <LogIn className="w-3.5 h-3.5" />
                 {isAuthenticated ? 'Orders' : 'Login'}

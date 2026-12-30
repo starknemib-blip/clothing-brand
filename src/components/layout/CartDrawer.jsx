@@ -52,7 +52,7 @@ export default function CartDrawer() {
                 type="button"
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close cart"
-                className="w-8 h-8 flex items-center justify-center text-black hover:bg-[#f53f85] hover:text-white transition-colors"
+                className="w-8 h-8 flex items-center justify-center text-black hover:bg-[#222222] hover:text-white transition-colors"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -63,16 +63,16 @@ export default function CartDrawer() {
               <div className="px-6 py-3 bg-[#f8f8f8] border-b border-[#eeeeee]">
                 <p className="text-xs text-black font-medium mb-2">
                   {freeShippingRemaining === 0 ? (
-                    <>You unlocked <strong className="text-[#f53f85]">Free Express Shipping!</strong></>
+                    <>You unlocked <strong className="text-black">Free Express Shipping!</strong></>
                   ) : (
                     <>
-                      Add <strong className="text-[#f53f85]">{formatINR(freeShippingRemaining)}</strong> more for Free Shipping
+                      Add <strong className="text-black">{formatINR(freeShippingRemaining)}</strong> more for Free Shipping
                     </>
                   )}
                 </p>
                 <div className="h-1.5 bg-[#e5e5e5] rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-[#f53f85] transition-all duration-300"
+                    className="h-full bg-black transition-all duration-300"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -112,7 +112,7 @@ export default function CartDrawer() {
                         <Link
                           href={`/product/${item.slug}`}
                           onClick={() => setDrawerOpen(false)}
-                          className="font-heading text-[15px] font-bold text-black hover:text-[#f53f85] line-clamp-1"
+                          className="font-heading text-[15px] font-bold text-black hover:text-black line-clamp-1"
                         >
                           {item.name}
                         </Link>
@@ -133,7 +133,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.key, item.quantity - 1)}
-                            className="w-7 h-7 flex items-center justify-center hover:text-[#f53f85]"
+                            className="w-7 h-7 flex items-center justify-center hover:text-black"
                           >
                             <Minus className="w-3 h-3" />
                           </button>
@@ -143,7 +143,7 @@ export default function CartDrawer() {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.key, item.quantity + 1)}
-                            className="w-7 h-7 flex items-center justify-center hover:text-[#f53f85]"
+                            className="w-7 h-7 flex items-center justify-center hover:text-black"
                           >
                             <Plus className="w-3 h-3" />
                           </button>
@@ -165,7 +165,7 @@ export default function CartDrawer() {
                   <span className="font-heading text-base font-bold text-black uppercase">
                     Subtotal
                   </span>
-                  <span className="font-heading text-xl font-bold text-[#f53f85]">
+                  <span className="font-heading text-xl font-bold text-black">
                     {formatINR(subtotal)}
                   </span>
                 </div>

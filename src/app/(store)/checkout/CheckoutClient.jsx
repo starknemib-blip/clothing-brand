@@ -152,7 +152,7 @@ export default function CheckoutPage() {
           email: address.email,
           contact: address.phone,
         },
-        theme: { color: '#f53f85' },
+        theme: { color: '#000000' },
         modal: {
           ondismiss: () => {
             setProcessing(false);
@@ -213,7 +213,7 @@ export default function CheckoutPage() {
       <section className="py-16 bg-white">
         <div className="container-xton">
           {!isAuthenticated && (
-            <div className="mb-8 p-5 bg-[#f8f8f8] border-t-[3px] border-[#f53f85] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="mb-8 p-5 bg-[#f8f8f8] border-t-[3px] border-black flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <p className="text-sm text-black font-medium m-0">
                 Returning customer? Please sign in to proceed with checkout.
               </p>
@@ -239,7 +239,7 @@ export default function CheckoutPage() {
           <form onSubmit={handleCheckout} className="grid grid-cols-1 lg:grid-cols-12 gap-10">
             {/* Billing & Shipping Details */}
             <div className="lg:col-span-6 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#eeeeee] relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-14 before:h-[2px] before:bg-[#f53f85]">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-2.5 border-b border-[#eeeeee] relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-14 before:h-[2px] before:bg-black">
                 <h3 className="font-heading text-2xl font-bold text-black">
                   Billing &amp; Shipping Details
                 </h3>
@@ -247,7 +247,7 @@ export default function CheckoutPage() {
                   type="button"
                   onClick={handleUseCurrentLocation}
                   disabled={locating}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#f53f85]/35 bg-[#fff0f6] text-[#f53f85] hover:bg-[#f53f85] hover:text-white transition-colors disabled:opacity-60"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold border border-[#E8E2D9] bg-[#F6F4F0] text-black hover:bg-[#222222] hover:text-white transition-colors disabled:opacity-60"
                 >
                   {locating ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -270,7 +270,7 @@ export default function CheckoutPage() {
               {user?.addresses?.length > 0 && (
                 <div>
                   <p className="text-xs font-bold uppercase text-[#777777] mb-2 flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-[#f53f85]" /> Saved Addresses
+                    <MapPin className="w-3.5 h-3.5 text-black" /> Saved Addresses
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     {user.addresses.map((addr) => (
@@ -278,9 +278,9 @@ export default function CheckoutPage() {
                         key={addr._id}
                         type="button"
                         onClick={() => selectSavedAddress(addr)}
-                        className="text-left p-3.5 border border-[#eeeeee] hover:border-[#f53f85] bg-[#fafafa] transition-colors"
+                        className="text-left p-3.5 border border-[#eeeeee] hover:border-black bg-[#fafafa] transition-colors"
                       >
-                        <p className="text-xs font-bold uppercase text-[#f53f85] m-0">{addr.label}</p>
+                        <p className="text-xs font-bold uppercase text-black m-0">{addr.label}</p>
                         <p className="text-sm font-bold text-black mt-1 m-0">{addr.fullName}</p>
                         <p className="text-xs text-[#777777] mt-0.5 m-0">
                           {addr.line1}, {addr.city} - {addr.postalCode}
@@ -368,7 +368,7 @@ export default function CheckoutPage() {
 
             {/* Your Order Summary */}
             <div className="lg:col-span-6">
-              <h3 className="font-heading text-2xl font-bold text-black pb-2.5 mb-6 border-b border-[#eeeeee] relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-14 before:h-[2px] before:bg-[#f53f85]">
+              <h3 className="font-heading text-2xl font-bold text-black pb-2.5 mb-6 border-b border-[#eeeeee] relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-14 before:h-[2px] before:bg-black">
                 Your Order
               </h3>
 
@@ -410,7 +410,7 @@ export default function CheckoutPage() {
                     </tr>
                     <tr className="bg-[#f8f8f8]">
                       <td className="py-4 px-5 font-bold text-black text-base">Order Total</td>
-                      <td className="py-4 px-5 text-right font-heading text-xl font-bold text-[#f53f85]">
+                      <td className="py-4 px-5 text-right font-heading text-xl font-bold text-black">
                         {formatINR(total)}
                       </td>
                     </tr>
@@ -421,9 +421,9 @@ export default function CheckoutPage() {
               {/* Coupon Box */}
               <div className="mt-5">
                 {coupon ? (
-                  <div className="flex items-center justify-between bg-[#f8f8f8] border border-dashed border-[#f53f85] px-4 py-2.5 text-xs">
+                  <div className="flex items-center justify-between bg-[#f8f8f8] border border-dashed border-black px-4 py-2.5 text-xs">
                     <span className="font-bold text-black flex items-center gap-1.5">
-                      <Tag className="w-3.5 h-3.5 text-[#f53f85]" /> {coupon.code}
+                      <Tag className="w-3.5 h-3.5 text-black" /> {coupon.code}
                     </span>
                     <button type="button" onClick={removeCoupon} className="text-red-600 font-bold">
                       Remove
@@ -460,7 +460,7 @@ export default function CheckoutPage() {
               {/* Payment Box */}
               <div className="mt-6 p-6 bg-[#f8f8f8] border border-[#eeeeee] space-y-4">
                 <div className="flex items-start gap-3">
-                  <ShieldCheck className="w-5 h-5 text-[#f53f85] shrink-0 mt-0.5" />
+                  <ShieldCheck className="w-5 h-5 text-black shrink-0 mt-0.5" />
                   <div>
                     <p className="font-heading text-base font-bold text-black m-0">
                       Razorpay Secure Payment (UPI / Cards / NetBanking)

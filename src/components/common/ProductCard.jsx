@@ -1,39 +1,35 @@
 'use client';
 
-import { useState } from 'react';
 import Link from 'next/link';
-import { Heart, Search, Eye, Star, ShoppingCart } from 'lucide-react';
+import { Heart, Plus } from 'lucide-react';
 import { formatINR } from '../../api/client';
 import { useAuth } from '../../context/AuthContext';
 import { useCart } from '../../context/CartContext';
-import { useStore } from '../../context/StoreContext';
 
 export default function ProductCard({ product }) {
-  const [selectedColorIdx, setSelectedColorIdx] = useState(0);
   const { isInWishlist, toggleWishlist } = useAuth();
   const { addToCart } = useCart();
-  const { openQuickView } = useStore();
 
   const primaryImg = product.images?.[0]?.url;
   const secondaryImg = product.images?.[1]?.url || primaryImg;
   const wishlisted = isInWishlist(product._id);
-  const selectedColor = product.colors?.[selectedColorIdx]?.name || 'Default';
-  const stars = Math.round(product.rating || 5);
+  const defaultColor = product.colors?.[0]?.name || 'Default';
 
   const handleQuickAdd = (e) => {
     e.preventDefault();
+    e.stopPropagation();
     if (product.stock === 0) return;
     addToCart(product, {
       size: product.sizes?.[0] || 'M',
-      color: selectedColor,
+      color: defaultColor,
       quantity: 1,
     });
   };
 
   return (
-    <article className="group relative mb-2">
-      {/* Xton .products-image */}
-      <div className="relative overflow-hidden bg-[#f5f5f5] aspect-[3/4]">
+    <article className="group flex flex-col bg-white">
+      {/* Minimalist Rounded Warm Sand Image Frame (Matches Mockup) */}
+      <div className="relative overflow-hidden rounded-2xl bg-[#F6F4F0] aspect-[4/5]">
         <Link href={`/product/${product.slug}`} className="block w-full h-full relative">
           <img
             src={primaryImg}
@@ -48,156 +44,76 @@ export default function ProductCard({ product }) {
           {secondaryImg && secondaryImg !== primaryImg && (
             <img
               src={secondaryImg}
-              alt={`${product.name} hover view`}
+              alt={`${product.name} alternate view`}
               loading="lazy"
               className="absolute inset-0 w-full h-full object-cover object-center opacity-0 scale-105 group-hover:opacity-100 group-hover:scale-100 transition-all duration-700"
             />
           )}
         </Link>
 
-        {/* Xton Top-Left Badges (.new-tag / .sale-tag) */}
-        <div className="absolute top-4 left-4 flex flex-col gap-1.5 z-10 pointer-events-none">
-          {product.discountPercent > 0 && (
-            <span className="bg-[#f53f85] text-white text-[11px] font-bold uppercase px-2.5 py-0.5 leading-5">
-              -{product.discountPercent}%
-            </span>
-          )}
-          {product.isNewArrival && (
-            <span className="bg-black text-white text-[11px] font-bold uppercase px-2.5 py-0.5 leading-5">
-              New!
-            </span>
-          )}
-          {product.isBestSeller && !product.isNewArrival && (
-            <span className="bg-emerald-600 text-white text-[11px] font-bold uppercase px-2.5 py-0.5 leading-5">
-              Hot
-            </span>
-          )}
-        </div>
+        {/* Subtle Minimal Badge */}
+        {(product.discountPercent > 0 || product.isNewArrival) && (
+          <div className="absolute top-2.5 left-2.5 z-10 pointer-events-none flex gap-1">
+            {product.discountPercent > 0 ? (
+              <span className="rounded-full bg-black text-white text-[10px] font-semibold px-2.5 py-0.5">
+                -{product.discountPercent}%
+              </span>
+            ) : (
+              <span className="rounded-full bg-white/95 text-black text-[10px] font-semibold px-2.5 py-0.5 shadow-sm">
+                New
+              </span>
+            )}
+          </div>
+        )}
 
-        {/* Xton .products-button (Slides in from right with tooltips) */}
-        <div className="absolute top-4 right-4 z-10 flex flex-col gap-2">
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              toggleWishlist(product._id);
-            }}
-            aria-label="Add to Wishlist"
-            className={`relative group/btn w-9 h-9 bg-white flex items-center justify-center shadow-sm transition-all duration-300 md:opacity-0 md:translate-x-5 md:group-hover:opacity-100 md:group-hover:translate-x-0 ${
-              wishlisted
-                ? 'text-[#f53f85]'
-                : 'text-black hover:bg-[#f53f85] hover:text-white'
-            }`}
-          >
-            <Heart className="w-4 h-4" fill={wishlisted ? 'currentColor' : 'none'} />
-            <span className="pointer-events-none hidden md:block absolute right-[115%] top-1/2 -translate-y-1/2 whitespace-nowrap bg-black text-white text-[11px] font-semibold px-2.5 py-1 opacity-0 group-hover/btn:opacity-100 transition-opacity">
-              {wishlisted ? 'Wishlisted' : 'Add to Wishlist'}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              openQuickView(product);
-            }}
-            aria-label="Quick View"
-            className="relative group/btn w-9 h-9 bg-white text-black hover:bg-[#f53f85] hover:text-white flex items-center justify-center shadow-sm transition-all duration-300 delay-75 md:opacity-0 md:translate-x-5 md:group-hover:opacity-100 md:group-hover:translate-x-0"
-          >
-            <Search className="w-4 h-4" />
-            <span className="pointer-events-none hidden md:block absolute right-[115%] top-1/2 -translate-y-1/2 whitespace-nowrap bg-black text-white text-[11px] font-semibold px-2.5 py-1 opacity-0 group-hover/btn:opacity-100 transition-opacity">
-              Quick View
-            </span>
-          </button>
-
-          <Link
-            href={`/product/${product.slug}`}
-            aria-label="View Details"
-            className="relative group/btn w-9 h-9 bg-white text-black hover:bg-[#f53f85] hover:text-white flex items-center justify-center shadow-sm transition-all duration-300 delay-100 md:opacity-0 md:translate-x-5 md:group-hover:opacity-100 md:group-hover:translate-x-0"
-          >
-            <Eye className="w-4 h-4" />
-            <span className="pointer-events-none hidden md:block absolute right-[115%] top-1/2 -translate-y-1/2 whitespace-nowrap bg-black text-white text-[11px] font-semibold px-2.5 py-1 opacity-0 group-hover/btn:opacity-100 transition-opacity">
-              View Details
-            </span>
-          </Link>
-        </div>
+        {/* Minimal Wishlist Circle */}
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleWishlist(product._id);
+          }}
+          aria-label={wishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          className={`absolute top-2.5 right-2.5 z-10 w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+            wishlisted
+              ? 'bg-black text-white'
+              : 'bg-white/90 text-black hover:bg-black hover:text-white shadow-sm'
+          }`}
+        >
+          <Heart className="w-3.5 h-3.5" fill={wishlisted ? 'currentColor' : 'none'} strokeWidth={1.8} />
+        </button>
       </div>
 
-      {/* Xton .products-content */}
-      <div className="mt-4 relative">
-        <h3 className="font-heading text-[17.5px] font-semibold text-black leading-snug line-clamp-1">
-          <Link
-            href={`/product/${product.slug}`}
-            className="text-black hover:text-[#f53f85] transition-colors"
-          >
-            {product.name}
-          </Link>
-        </h3>
+      {/* Minimal Product Info + Circular Black '+' Quick-Add Button */}
+      <div className="pt-3 px-0.5 flex flex-col flex-1 justify-between">
+        <Link
+          href={`/product/${product.slug}`}
+          className="text-[13.5px] sm:text-[14.5px] font-medium text-black hover:text-[#6E6962] transition-colors line-clamp-1"
+        >
+          {product.name}
+        </Link>
 
-        {/* Price / Hover Add-to-Cart Swap + Star Rating (Exact Xton UX) */}
-        <div className="mt-2 relative min-h-[26px] flex items-center justify-between gap-2">
-          {/* Default Price (fades out on desktop hover to reveal Add to Cart) */}
-          <div className="flex items-center gap-2 transition-all duration-300 md:group-hover:opacity-0 md:group-hover:invisible">
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <div className="flex items-baseline gap-1.5 min-w-0">
+            <span className="text-[14.5px] sm:text-[15.5px] font-bold text-black">
+              {formatINR(product.price)}
+            </span>
             {product.compareAtPrice > product.price && (
-              <span className="text-[14px] text-[#999999] line-through font-medium">
+              <span className="text-[11.5px] text-[#9E9890] line-through font-normal truncate">
                 {formatINR(product.compareAtPrice)}
               </span>
             )}
-            <span className="text-[15px] font-bold text-black">{formatINR(product.price)}</span>
-          </div>
-
-          {/* Sliding ADD TO CART link on desktop hover */}
-          <button
-            type="button"
-            disabled={product.stock === 0}
-            onClick={handleQuickAdd}
-            className="hidden md:inline-flex items-center gap-1.5 absolute left-0 bottom-0 text-[13.5px] font-bold uppercase text-[#555555] hover:text-[#f53f85] opacity-0 invisible translate-x-4 group-hover:opacity-100 group-hover:visible group-hover:translate-x-0 transition-all duration-300 disabled:opacity-40"
-          >
-            <ShoppingCart className="w-3.5 h-3.5" />
-            {product.stock === 0 ? 'Out of Stock' : 'Add to Cart'}
-          </button>
-
-          {/* Golden Stars */}
-          <div className="flex items-center gap-0.5 text-[#f49f0b] shrink-0">
-            {[...Array(5)].map((_, i) => (
-              <Star
-                key={i}
-                className={`w-3.5 h-3.5 ${
-                  i < stars ? 'fill-[#f49f0b] text-[#f49f0b]' : 'text-[#dddddd]'
-                }`}
-              />
-            ))}
-          </div>
-        </div>
-
-        {/* Color Swatches + Mobile Add to Cart */}
-        <div className="mt-2.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5">
-            {(product.colors || []).slice(0, 4).map((c, idx) => (
-              <button
-                key={c.name}
-                type="button"
-                title={c.name}
-                onClick={() => setSelectedColorIdx(idx)}
-                className={`w-4 h-4 rounded-full p-[1.5px] border transition-all ${
-                  selectedColorIdx === idx ? 'border-[#f53f85]' : 'border-[#dddddd]'
-                }`}
-              >
-                <span
-                  className="block w-full h-full rounded-full"
-                  style={{ backgroundColor: c.hex }}
-                />
-              </button>
-            ))}
           </div>
 
           <button
             type="button"
             disabled={product.stock === 0}
             onClick={handleQuickAdd}
-            className="md:hidden text-[12px] font-bold uppercase text-[#f53f85]"
+            aria-label={`Add ${product.name} to bag`}
+            className="w-8 h-8 rounded-full bg-black text-white hover:bg-[#2A2A2A] active:scale-95 flex items-center justify-center transition-all shrink-0 disabled:opacity-35"
           >
-            + Add to Cart
+            <Plus className="w-4 h-4" strokeWidth={2.2} />
           </button>
         </div>
       </div>

@@ -185,7 +185,7 @@ export default function AccountPage() {
         <div className="bg-white border border-[#eeeeee] rounded-2xl p-5 sm:p-6 shadow-[0_6px_24px_rgba(0,0,0,0.04)] mb-5">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3.5 min-w-0">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#f53f85] text-white font-heading font-bold text-lg sm:text-xl flex items-center justify-center shrink-0">
+              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-black text-white font-heading font-bold text-lg sm:text-xl flex items-center justify-center shrink-0">
                 {initials}
               </div>
               <div className="min-w-0">
@@ -226,8 +226,8 @@ export default function AccountPage() {
                 onClick={() => selectTab(id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all shrink-0 border ${
                   isActive
-                    ? 'bg-[#f53f85] text-white border-[#f53f85] shadow-sm'
-                    : 'bg-white text-black border-[#e8e8e8] hover:border-[#f53f85] hover:text-[#f53f85]'
+                    ? 'bg-black text-white border-black shadow-sm'
+                    : 'bg-white text-black border-[#e8e8e8] hover:border-black hover:text-black'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -253,12 +253,12 @@ export default function AccountPage() {
             <div className="space-y-4">
               {loadingOrders ? (
                 <div className="bg-white border border-[#eeeeee] rounded-2xl p-10 text-center">
-                  <div className="w-7 h-7 border-2 border-[#f53f85] border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+                  <div className="w-7 h-7 border-2 border-black border-t-transparent rounded-full animate-spin mx-auto mb-3" />
                   <p className="text-sm text-[#777777] m-0">Loading your orders...</p>
                 </div>
               ) : orders.length === 0 ? (
                 <div className="bg-white border border-[#eeeeee] rounded-2xl p-10 sm:p-12 text-center">
-                  <div className="w-14 h-14 rounded-full bg-[#fff0f6] text-[#f53f85] flex items-center justify-center mx-auto mb-4">
+                  <div className="w-14 h-14 rounded-full bg-[#F6F4F0] text-black flex items-center justify-center mx-auto mb-4">
                     <ShoppingBag className="w-6 h-6" />
                   </div>
                   <h2 className="font-heading text-xl font-bold text-black m-0">No orders yet</h2>
@@ -267,7 +267,7 @@ export default function AccountPage() {
                   </p>
                   <Link
                     href="/shop"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#f53f85] hover:bg-black text-white text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-black hover:bg-black text-white text-sm font-semibold transition-colors"
                   >
                     Start Shopping <ChevronRight className="w-4 h-4" />
                   </Link>
@@ -282,7 +282,7 @@ export default function AccountPage() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#f0f0f0]">
                         <div>
-                          <p className="text-xs uppercase tracking-wider text-[#f53f85] font-bold m-0">
+                          <p className="text-xs uppercase tracking-wider text-black font-bold m-0">
                             {order.orderNumber}
                           </p>
                           <p className="text-xs text-[#777777] mt-1 mb-0">
@@ -301,7 +301,7 @@ export default function AccountPage() {
                           </span>
                           <Link
                             href={`/track-order?order=${encodeURIComponent(order.orderNumber)}`}
-                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#f53f85] text-white text-xs font-semibold hover:bg-black transition-colors"
+                            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-black text-white text-xs font-semibold hover:bg-black transition-colors"
                           >
                             <MapPin className="w-3.5 h-3.5" /> Track
                           </Link>
@@ -318,7 +318,7 @@ export default function AccountPage() {
                               <div key={st} className="text-center">
                                 <div
                                   className={`h-1.5 rounded-full mb-1.5 ${
-                                    idx <= stepIdx ? 'bg-[#f53f85]' : 'bg-[#ececec]'
+                                    idx <= stepIdx ? 'bg-black' : 'bg-[#ececec]'
                                   }`}
                                 />
                                 <span
@@ -346,7 +346,7 @@ export default function AccountPage() {
                             <div className="flex-1 min-w-0">
                               <Link
                                 href={`/product/${item.slug}`}
-                                className="text-sm font-semibold text-black hover:text-[#f53f85] line-clamp-1"
+                                className="text-sm font-semibold text-black hover:text-black line-clamp-1"
                               >
                                 {item.name}
                               </Link>
@@ -372,7 +372,7 @@ export default function AccountPage() {
             <div>
               {!wishlistCount ? (
                 <div className="bg-white border border-[#eeeeee] rounded-2xl p-10 sm:p-12 text-center">
-                  <div className="w-14 h-14 rounded-full bg-[#fff0f6] text-[#f53f85] flex items-center justify-center mx-auto mb-4">
+                  <div className="w-14 h-14 rounded-full bg-[#F6F4F0] text-black flex items-center justify-center mx-auto mb-4">
                     <Heart className="w-6 h-6" />
                   </div>
                   <h2 className="font-heading text-xl font-bold text-black m-0">
@@ -383,7 +383,7 @@ export default function AccountPage() {
                   </p>
                   <Link
                     href="/shop"
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#f53f85] hover:bg-black text-white text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-black hover:bg-black text-white text-sm font-semibold transition-colors"
                   >
                     Explore Styles <ChevronRight className="w-4 h-4" />
                   </Link>
@@ -410,7 +410,7 @@ export default function AccountPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddAddress((v) => !v)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#f53f85] hover:bg-black text-white text-xs sm:text-sm font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-black hover:bg-black text-white text-xs sm:text-sm font-semibold transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                   {showAddAddress ? 'Close Form' : 'Add Address'}
@@ -430,7 +430,7 @@ export default function AccountPage() {
                       type="button"
                       onClick={handleDetectAddressLocation}
                       disabled={locatingAddress}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#f53f85]/35 bg-[#fff0f6] text-[#f53f85] hover:bg-[#f53f85] hover:text-white transition-colors disabled:opacity-60"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-[#E8E2D9] bg-[#F6F4F0] text-black hover:bg-[#222222] hover:text-white transition-colors disabled:opacity-60"
                     >
                       {locatingAddress ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -446,7 +446,7 @@ export default function AccountPage() {
                       placeholder="Label (Home / Office)"
                       value={addressForm.label}
                       onChange={(e) => setAddressForm({ ...addressForm, label: e.target.value })}
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                     <input
                       type="text"
@@ -456,7 +456,7 @@ export default function AccountPage() {
                       onChange={(e) =>
                         setAddressForm({ ...addressForm, fullName: e.target.value })
                       }
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                     <input
                       type="tel"
@@ -464,7 +464,7 @@ export default function AccountPage() {
                       placeholder="Phone Number *"
                       value={addressForm.phone}
                       onChange={(e) => setAddressForm({ ...addressForm, phone: e.target.value })}
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                     <input
                       type="text"
@@ -474,7 +474,7 @@ export default function AccountPage() {
                       onChange={(e) =>
                         setAddressForm({ ...addressForm, postalCode: e.target.value })
                       }
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                     <input
                       type="text"
@@ -482,7 +482,7 @@ export default function AccountPage() {
                       placeholder="House / Street / Area *"
                       value={addressForm.line1}
                       onChange={(e) => setAddressForm({ ...addressForm, line1: e.target.value })}
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none sm:col-span-2"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none sm:col-span-2"
                     />
                     <input
                       type="text"
@@ -490,7 +490,7 @@ export default function AccountPage() {
                       placeholder="City *"
                       value={addressForm.city}
                       onChange={(e) => setAddressForm({ ...addressForm, city: e.target.value })}
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                     <input
                       type="text"
@@ -498,7 +498,7 @@ export default function AccountPage() {
                       placeholder="State *"
                       value={addressForm.state}
                       onChange={(e) => setAddressForm({ ...addressForm, state: e.target.value })}
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                   </div>
                   <label className="flex items-center gap-2 text-xs font-medium text-[#555555]">
@@ -508,13 +508,13 @@ export default function AccountPage() {
                       onChange={(e) =>
                         setAddressForm({ ...addressForm, isDefault: e.target.checked })
                       }
-                      className="accent-[#f53f85]"
+                      className="accent-black"
                     />
                     Set as default shipping address
                   </label>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-xl bg-[#f53f85] hover:bg-black text-white text-sm font-semibold transition-colors"
+                    className="px-6 py-2.5 rounded-xl bg-black hover:bg-black text-white text-sm font-semibold transition-colors"
                   >
                     Save Address
                   </button>
@@ -523,7 +523,7 @@ export default function AccountPage() {
 
               {addressCount === 0 && !showAddAddress ? (
                 <div className="bg-white border border-[#eeeeee] rounded-2xl p-10 text-center">
-                  <div className="w-14 h-14 rounded-full bg-[#fff0f6] text-[#f53f85] flex items-center justify-center mx-auto mb-4">
+                  <div className="w-14 h-14 rounded-full bg-[#F6F4F0] text-black flex items-center justify-center mx-auto mb-4">
                     <MapPin className="w-6 h-6" />
                   </div>
                   <h3 className="font-heading text-lg font-bold text-black m-0">
@@ -535,7 +535,7 @@ export default function AccountPage() {
                   <button
                     type="button"
                     onClick={() => setShowAddAddress(true)}
-                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#f53f85] hover:bg-black text-white text-sm font-semibold transition-colors"
+                    className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-black hover:bg-black text-white text-sm font-semibold transition-colors"
                   >
                     <Plus className="w-4 h-4" /> Add Delivery Address
                   </button>
@@ -549,12 +549,12 @@ export default function AccountPage() {
                     >
                       <div>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="px-2.5 py-0.5 rounded-full bg-[#fff0f6] text-[11px] uppercase tracking-wider text-[#f53f85] font-bold">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#F6F4F0] text-[11px] uppercase tracking-wider text-black font-bold">
                             {addr.label}
                           </span>
                           {addr.isDefault && (
                             <span className="inline-flex items-center gap-1 text-xs font-semibold text-black">
-                              <CheckCircle2 className="w-3.5 h-3.5 text-[#f53f85]" /> Default
+                              <CheckCircle2 className="w-3.5 h-3.5 text-black" /> Default
                             </span>
                           )}
                         </div>
@@ -599,7 +599,7 @@ export default function AccountPage() {
                     required
                     value={profileForm.name}
                     onChange={(e) => setProfileForm({ ...profileForm, name: e.target.value })}
-                    className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                    className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -623,7 +623,7 @@ export default function AccountPage() {
                     placeholder="+91 98765 43210"
                     value={profileForm.phone}
                     onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                    className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                    className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] px-3.5 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                   />
                 </div>
                 <div>
@@ -640,7 +640,7 @@ export default function AccountPage() {
                       onChange={(e) =>
                         setProfileForm({ ...profileForm, password: e.target.value })
                       }
-                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-3.5 pr-11 text-sm text-black focus:border-[#f53f85] focus:bg-white focus:outline-none"
+                      className="w-full h-11 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-3.5 pr-11 text-sm text-black focus:border-black focus:bg-white focus:outline-none"
                     />
                     <button
                       type="button"
@@ -655,7 +655,7 @@ export default function AccountPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-6 py-3 rounded-xl bg-[#f53f85] hover:bg-black text-white text-sm font-semibold transition-colors disabled:opacity-60"
+                  className="px-6 py-3 rounded-xl bg-black hover:bg-black text-white text-sm font-semibold transition-colors disabled:opacity-60"
                 >
                   {saving ? 'Saving...' : 'Save Changes'}
                 </button>

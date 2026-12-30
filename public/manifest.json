@@ -4,8 +4,8 @@
   "description": "MAHYAM Clothing Brand — Modern fashion store for Women, Men, and Kids.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#f53f85",
+  "background_color": "#FAF9F7",
+  "theme_color": "#000000",
   "orientation": "portrait-primary",
   "icons": [
     {

@@ -41,7 +41,7 @@ export default function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14">
           {/* Col 1: About The Store */}
           <div className="lg:col-span-3">
-            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#f53f85]">
+            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#E8E2D9]">
               About The Store
             </h3>
             <Link href="/" className="inline-block mb-4">
@@ -52,20 +52,20 @@ export default function Footer() {
             </p>
             <ul className="space-y-3 text-[14px]">
               <li className="flex items-start gap-2.5 text-white">
-                <MapPin className="w-4 h-4 text-[#f53f85] mt-1 shrink-0" />
+                <MapPin className="w-4 h-4 text-[#E8E2D9] mt-1 shrink-0" />
                 <span>Bengaluru</span>
               </li>
               <li className="flex items-center gap-2.5 text-white">
-                <Phone className="w-4 h-4 text-[#f53f85] shrink-0" />
-                <a href="tel:+912240908800" className="text-white hover:text-[#f53f85] font-semibold">
+                <Phone className="w-4 h-4 text-[#E8E2D9] shrink-0" />
+                <a href="tel:+912240908800" className="text-white hover:text-[#E8E2D9] font-semibold">
                   +91 77951 58927
                 </a>
               </li>
               <li className="flex items-center gap-2.5 text-white">
-                <Mail className="w-4 h-4 text-[#f53f85] shrink-0" />
+                <Mail className="w-4 h-4 text-[#E8E2D9] shrink-0" />
                 <a
                   href="mailto:Mahyamclothing@gmail.com"
-                  className="text-white hover:text-[#f53f85] font-semibold"
+                  className="text-white hover:text-[#E8E2D9] font-semibold"
                 >
                   Mahyamclothing@gmail.com
                 </a>
@@ -83,7 +83,7 @@ export default function Footer() {
                   <a
                     href="#instagram"
                     aria-label={label}
-                    className="w-8 h-8 bg-white text-[#f53f85] hover:bg-[#f53f85] hover:text-white flex items-center justify-center transition-colors"
+                    className="w-8 h-8 bg-white text-black hover:bg-[#222222] hover:text-white flex items-center justify-center transition-colors"
                   >
                     <Icon className="w-4 h-4" />
                   </a>
@@ -94,7 +94,7 @@ export default function Footer() {
 
           {/* Col 2: Quick Links */}
           <div className="lg:col-span-3 lg:pl-6">
-            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#f53f85]">
+            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#E8E2D9]">
               Quick Links
             </h3>
             <ul className="space-y-3 text-[14.5px]">
@@ -109,7 +109,7 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.to}
-                    className="text-white/85 hover:text-[#f53f85] font-medium transition-colors"
+                    className="text-white/85 hover:text-[#E8E2D9] font-medium transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -120,7 +120,7 @@ export default function Footer() {
 
           {/* Col 3: Customer Support */}
           <div className="lg:col-span-3">
-            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#f53f85]">
+            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#E8E2D9]">
               Customer Support
             </h3>
             <ul className="space-y-3 text-[14.5px]">
@@ -135,7 +135,7 @@ export default function Footer() {
                 <li key={link.label}>
                   <Link
                     href={link.to}
-                    className="text-white/85 hover:text-[#f53f85] font-medium transition-colors"
+                    className="text-white/85 hover:text-[#E8E2D9] font-medium transition-colors"
                   >
                     {link.label}
                   </Link>
@@ -146,7 +146,7 @@ export default function Footer() {
 
           {/* Col 4: Newsletter */}
           <div className="lg:col-span-3">
-            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#f53f85]">
+            <h3 className="font-heading text-[21px] font-bold text-white pb-2 mb-6 border-b border-white/15 relative before:content-[''] before:absolute before:left-0 before:-bottom-[1px] before:w-[50px] before:h-[2px] before:bg-[#E8E2D9]">
               Newsletter
             </h3>
             <p className="text-[14px] text-white/80 leading-relaxed mb-4">
@@ -162,12 +162,12 @@ export default function Footer() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="Enter your email"
-                className="w-full h-11 bg-[#2f2f2f] text-white placeholder:text-white/55 px-4 text-sm focus:outline-none focus:ring-1 focus:ring-[#f53f85]"
+                className="w-full h-11 bg-[#2f2f2f] text-white placeholder:text-white/55 px-4 text-sm focus:outline-none focus:ring-1 focus:ring-black"
               />
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 bg-[#f53f85] hover:bg-white hover:text-black text-white text-sm uppercase font-semibold transition-colors"
+                className="w-full h-11 rounded-full bg-white hover:bg-[#E8E2D9] text-black text-sm font-semibold transition-colors"
               >
                 {submitting ? 'Subscribing...' : 'Subscribe'}
               </button>
@@ -178,7 +178,7 @@ export default function Footer() {
         {/* Footer Bottom */}
         <div className="border-t border-white/15 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-[14px] text-white/75">
           <p className="text-white/75 m-0">
-            © {new Date().getFullYear()} <strong className="text-[#f53f85]">MAHYAM</strong>. All
+            © {new Date().getFullYear()} <strong className="text-white">MAHYAM</strong>. All
             Rights Reserved.
           </p>
           <PaymentBadges />

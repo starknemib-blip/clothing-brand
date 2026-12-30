@@ -99,7 +99,7 @@ export default function AuthPage() {
     return (
       <section className="min-h-[65vh] flex items-center justify-center bg-[#fafafa] px-4 py-12">
         <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#f53f85] border-t-transparent rounded-full animate-spin" />
+          <div className="w-8 h-8 border-2 border-black border-t-transparent rounded-full animate-spin" />
           <p className="text-xs font-medium text-[#777777] m-0">Signing you in...</p>
         </div>
       </section>
@@ -189,7 +189,7 @@ export default function AuthPage() {
                       placeholder="Enter your full name"
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
-                      className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-[#f53f85] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-black focus:bg-white focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -211,7 +211,7 @@ export default function AuthPage() {
                       placeholder="+91 98765 43210"
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
-                      className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-[#f53f85] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-black focus:bg-white focus:outline-none transition-colors"
                     />
                   </div>
                 </div>
@@ -237,7 +237,7 @@ export default function AuthPage() {
                     placeholder="you@example.com"
                     value={form.email}
                     onChange={(e) => setForm({ ...form, email: e.target.value })}
-                    className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-[#f53f85] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-black focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -260,7 +260,7 @@ export default function AuthPage() {
                     placeholder="Paste reset code"
                     value={form.resetToken}
                     onChange={(e) => setForm({ ...form, resetToken: e.target.value })}
-                    className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-[#f53f85] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-4 text-sm text-black placeholder:text-[#999999] focus:border-black focus:bg-white focus:outline-none transition-colors"
                   />
                 </div>
               </div>
@@ -279,7 +279,7 @@ export default function AuthPage() {
                     <button
                       type="button"
                       onClick={() => switchMode('forgot')}
-                      className="text-xs font-semibold text-[#f53f85] hover:underline"
+                      className="text-xs font-semibold text-black hover:underline"
                     >
                       Forgot password?
                     </button>
@@ -298,7 +298,7 @@ export default function AuthPage() {
                     }
                     value={form.password}
                     onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-11 text-sm text-black placeholder:text-[#999999] focus:border-[#f53f85] focus:bg-white focus:outline-none transition-colors"
+                    className="w-full h-12 rounded-xl border border-[#e5e5e5] bg-[#fafafa] pl-10 pr-11 text-sm text-black placeholder:text-[#999999] focus:border-black focus:bg-white focus:outline-none transition-colors"
                   />
                   <button
                     type="button"
@@ -315,7 +315,7 @@ export default function AuthPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-12 rounded-xl bg-[#f53f85] hover:bg-black text-white font-semibold text-sm tracking-wide flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-wait mt-2"
+              className="w-full h-12 rounded-xl bg-black hover:bg-black text-white font-semibold text-sm tracking-wide flex items-center justify-center gap-2 transition-colors disabled:opacity-60 disabled:cursor-wait mt-2"
             >
               {loading ? (
                 <>
@@ -346,7 +346,7 @@ export default function AuthPage() {
 
           {/* Subtle Trust Footer */}
           <div className="mt-6 pt-5 border-t border-[#f0f0f0] flex items-center justify-center gap-2 text-xs text-[#888888]">
-            <ShieldCheck className="w-4 h-4 text-[#f53f85] shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-black shrink-0" />
             <span>Safe &amp; encrypted MAHYAM customer login</span>
           </div>
         </div>
@@ -355,7 +355,7 @@ export default function AuthPage() {
         <div className="text-center mt-5">
           <Link
             href="/shop"
-            className="text-sm font-semibold text-[#555555] hover:text-[#f53f85] transition-colors"
+            className="text-sm font-semibold text-[#555555] hover:text-black transition-colors"
           >
             Continue browsing without signing in →
           </Link>
